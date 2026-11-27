@@ -5,8 +5,12 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -14,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.ptit.ktx.common.dto.PageResponse;
 import vn.ptit.ktx.common.exception.BusinessException;
 import vn.ptit.ktx.common.exception.ResourceNotFoundException;
+import vn.ptit.ktx.common.security.SecurityHeaders;
 import vn.ptit.ktx.contract.client.RoomGateway;
 import vn.ptit.ktx.contract.client.StudentGateway;
 import vn.ptit.ktx.contract.client.dto.RoomInfo;
@@ -74,16 +79,27 @@ public class ContractServiceImpl implements ContractService {
     }
 
     @Override
-    public ContractResponse getById(Long id) {
-        return contractMapper.toResponse(findOrThrow(id));
+    public ContractResponse getById(Long userId, String role, Long id) {
+        Long callerStudentId = resolveCallerStudentId(userId, role);
+        Contract contract = findOrThrow(id);
+        if (callerStudentId != null && !callerStudentId.equals(contract.getStudentId())) {
+            throw new BusinessException("Access denied", HttpStatus.FORBIDDEN);
+        }
+        ContractResponse response = contractMapper.toResponse(contract);
+        enrich(List.of(response));
+        return response;
     }
 
     @Override
     public PageResponse<ContractResponse> list(
-            Long studentId, Long roomId, ContractStatus status, Pageable pageable) {
-        return PageResponse.from(
-                contractRepository.findAll(ContractSpecifications.filter(studentId, roomId, status), pageable)
-                        .map(contractMapper::toResponse));
+            Long userId, String role, Long studentId, Long roomId, ContractStatus status, Pageable pageable) {
+        Long callerStudentId = resolveCallerStudentId(userId, role);
+        Long effectiveStudentId = callerStudentId != null ? callerStudentId : studentId;
+        Page<ContractResponse> page = contractRepository
+                .findAll(ContractSpecifications.filter(effectiveStudentId, roomId, status), pageable)
+                .map(contractMapper::toResponse);
+        enrich(page.getContent());
+        return PageResponse.from(page);
     }
 
     @Override
@@ -114,6 +130,38 @@ public class ContractServiceImpl implements ContractService {
         releaseRoomSlot(contract, current);
         contract.setStatus(next);
         return contractMapper.toResponse(contractRepository.save(contract));
+    }
+
+    private Long resolveCallerStudentId(Long userId, String role) {
+        if (!SecurityHeaders.ROLE_STUDENT.equals(role)) {
+            return null;
+        }
+        if (userId == null) {
+            throw new BusinessException("Access denied", HttpStatus.FORBIDDEN);
+        }
+        return studentGateway.getCurrentStudent(userId).getId();
+    }
+
+    private void enrich(List<ContractResponse> responses) {
+        if (responses.isEmpty()) {
+            return;
+        }
+        Set<Long> studentIds = responses.stream().map(ContractResponse::getStudentId).collect(Collectors.toSet());
+        Set<Long> roomIds = responses.stream().map(ContractResponse::getRoomId).collect(Collectors.toSet());
+        Map<Long, StudentInfo> students = studentGateway.findByIds(studentIds);
+        Map<Long, RoomInfo> rooms = roomGateway.findByIds(roomIds);
+        for (ContractResponse response : responses) {
+            StudentInfo student = students.get(response.getStudentId());
+            if (student != null) {
+                response.setStudentCode(student.getStudentCode());
+                response.setStudentName(student.getFullName());
+            }
+            RoomInfo room = rooms.get(response.getRoomId());
+            if (room != null) {
+                response.setRoomNumber(room.getRoomNumber());
+                response.setBuildingName(room.getBuildingName());
+            }
+        }
     }
 
     private void releaseRoomSlot(Contract contract, ContractState current) {

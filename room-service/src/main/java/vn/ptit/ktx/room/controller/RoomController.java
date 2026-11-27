@@ -52,6 +52,11 @@ public class RoomController {
         return ApiResponse.ok(roomService.listAvailable(buildingId, gender));
     }
 
+    @GetMapping("/batch")
+    public ApiResponse<List<RoomResponse>> batch(@RequestParam(required = false) List<Long> ids) {
+        return ApiResponse.ok(roomService.getByIds(ids));
+    }
+
     @GetMapping("/{id}")
     public ApiResponse<RoomResponse> getById(@PathVariable Long id) {
         return ApiResponse.ok(roomService.getById(id));

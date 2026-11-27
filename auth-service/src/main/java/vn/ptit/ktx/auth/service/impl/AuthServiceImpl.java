@@ -5,6 +5,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.ptit.ktx.auth.client.StudentGateway;
+import vn.ptit.ktx.auth.client.dto.StudentCreateRequest;
 import vn.ptit.ktx.auth.dto.request.LoginRequest;
 import vn.ptit.ktx.auth.dto.request.RegisterRequest;
 import vn.ptit.ktx.auth.dto.response.AuthResponse;
@@ -27,6 +29,7 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final UserMapper userMapper;
+    private final StudentGateway studentGateway;
 
     @Override
     @Transactional
@@ -44,7 +47,20 @@ public class AuthServiceImpl implements AuthService {
         user.setEmail(request.getEmail());
         user.setRole(Role.STUDENT);
         user.setEnabled(true);
-        return userMapper.toResponse(userRepository.save(user));
+        User saved = userRepository.saveAndFlush(user);
+        studentGateway.createProfile(StudentCreateRequest.builder()
+                .userId(saved.getId())
+                .studentCode(request.getStudentCode())
+                .fullName(request.getFullName())
+                .gender(request.getGender())
+                .dateOfBirth(request.getDateOfBirth())
+                .phone(request.getPhone())
+                .email(request.getEmail())
+                .faculty(request.getFaculty())
+                .className(request.getClassName())
+                .hometown(request.getHometown())
+                .build());
+        return userMapper.toResponse(saved);
     }
 
     @Override

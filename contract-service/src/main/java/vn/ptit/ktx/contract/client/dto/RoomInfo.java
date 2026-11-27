@@ -8,6 +8,7 @@ public class RoomInfo {
 
     private Long id;
     private String roomNumber;
+    private String buildingName;
     private String genderRestriction;
     private BigDecimal pricePerMonth;
     private Integer capacity;

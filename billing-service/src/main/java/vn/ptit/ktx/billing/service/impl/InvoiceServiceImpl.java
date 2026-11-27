@@ -4,15 +4,24 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.ptit.ktx.billing.client.ContractGateway;
+import vn.ptit.ktx.billing.client.RoomGateway;
+import vn.ptit.ktx.billing.client.StudentGateway;
 import vn.ptit.ktx.billing.client.dto.ContractInfo;
+import vn.ptit.ktx.billing.client.dto.RoomInfo;
+import vn.ptit.ktx.billing.client.dto.StudentInfo;
 import vn.ptit.ktx.billing.config.BillingProperties;
 import vn.ptit.ktx.billing.dto.request.GenerateInvoiceRequest;
 import vn.ptit.ktx.billing.dto.response.InvoiceResponse;
@@ -29,6 +38,7 @@ import vn.ptit.ktx.billing.strategy.FeeType;
 import vn.ptit.ktx.common.dto.PageResponse;
 import vn.ptit.ktx.common.exception.BusinessException;
 import vn.ptit.ktx.common.exception.ResourceNotFoundException;
+import vn.ptit.ktx.common.security.SecurityHeaders;
 
 @Service
 @RequiredArgsConstructor
@@ -38,6 +48,8 @@ public class InvoiceServiceImpl implements InvoiceService {
     private final InvoiceRepository invoiceRepository;
     private final UtilityReadingRepository utilityReadingRepository;
     private final ContractGateway contractGateway;
+    private final StudentGateway studentGateway;
+    private final RoomGateway roomGateway;
     private final FeeStrategyFactory feeStrategyFactory;
     private final InvoiceMapper invoiceMapper;
     private final BillingProperties properties;
@@ -84,25 +96,36 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     @Override
-    public InvoiceResponse getById(Long id) {
-        return invoiceMapper.toResponse(findOrThrow(id));
+    public InvoiceResponse getById(Long userId, String role, Long id) {
+        Long callerStudentId = resolveCallerStudentId(userId, role);
+        Invoice invoice = findOrThrow(id);
+        ensureOwnedBy(callerStudentId, invoice);
+        InvoiceResponse response = invoiceMapper.toResponse(invoice);
+        enrich(List.of(response));
+        return response;
     }
 
     @Override
     public PageResponse<InvoiceResponse> list(
-            Long contractId, Long studentId, Long roomId, InvoiceStatus status, Integer month, Integer year,
-            Pageable pageable) {
-        return PageResponse.from(
-                invoiceRepository.findAll(
-                                InvoiceSpecifications.filter(contractId, studentId, roomId, status, month, year),
-                                pageable)
-                        .map(invoiceMapper::toResponse));
+            Long userId, String role, Long contractId, Long studentId, Long roomId, InvoiceStatus status,
+            Integer month, Integer year, Pageable pageable) {
+        Long callerStudentId = resolveCallerStudentId(userId, role);
+        Long effectiveStudentId = callerStudentId != null ? callerStudentId : studentId;
+        Page<InvoiceResponse> page = invoiceRepository
+                .findAll(
+                        InvoiceSpecifications.filter(contractId, effectiveStudentId, roomId, status, month, year),
+                        pageable)
+                .map(invoiceMapper::toResponse);
+        enrich(page.getContent());
+        return PageResponse.from(page);
     }
 
     @Override
     @Transactional
-    public InvoiceResponse pay(Long id) {
+    public InvoiceResponse pay(Long userId, String role, Long id) {
+        Long callerStudentId = resolveCallerStudentId(userId, role);
         Invoice invoice = findOrThrow(id);
+        ensureOwnedBy(callerStudentId, invoice);
         if (invoice.getStatus() == InvoiceStatus.PAID) {
             throw new BusinessException("Invoice has already been paid", HttpStatus.CONFLICT);
         }
@@ -116,6 +139,44 @@ public class InvoiceServiceImpl implements InvoiceService {
     public int markOverdueInvoices() {
         return invoiceRepository.transitionOverdue(
                 InvoiceStatus.UNPAID, InvoiceStatus.OVERDUE, LocalDate.now(), LocalDateTime.now());
+    }
+
+    private Long resolveCallerStudentId(Long userId, String role) {
+        if (!SecurityHeaders.ROLE_STUDENT.equals(role)) {
+            return null;
+        }
+        if (userId == null) {
+            throw new BusinessException("Access denied", HttpStatus.FORBIDDEN);
+        }
+        return studentGateway.getCurrentStudent(userId).getId();
+    }
+
+    private void ensureOwnedBy(Long callerStudentId, Invoice invoice) {
+        if (callerStudentId != null && !callerStudentId.equals(invoice.getStudentId())) {
+            throw new BusinessException("Access denied", HttpStatus.FORBIDDEN);
+        }
+    }
+
+    private void enrich(List<InvoiceResponse> responses) {
+        if (responses.isEmpty()) {
+            return;
+        }
+        Set<Long> studentIds = responses.stream().map(InvoiceResponse::getStudentId).collect(Collectors.toSet());
+        Set<Long> roomIds = responses.stream().map(InvoiceResponse::getRoomId).collect(Collectors.toSet());
+        Map<Long, StudentInfo> students = studentGateway.findByIds(studentIds);
+        Map<Long, RoomInfo> rooms = roomGateway.findByIds(roomIds);
+        for (InvoiceResponse response : responses) {
+            StudentInfo student = students.get(response.getStudentId());
+            if (student != null) {
+                response.setStudentCode(student.getStudentCode());
+                response.setStudentName(student.getFullName());
+            }
+            RoomInfo room = rooms.get(response.getRoomId());
+            if (room != null) {
+                response.setRoomNumber(room.getRoomNumber());
+                response.setBuildingName(room.getBuildingName());
+            }
+        }
     }
 
     private String generateCode(int month, int year) {

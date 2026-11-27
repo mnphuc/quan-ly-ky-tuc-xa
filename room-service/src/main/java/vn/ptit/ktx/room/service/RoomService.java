@@ -1,5 +1,6 @@
 package vn.ptit.ktx.room.service;
 
+import java.util.Collection;
 import java.util.List;
 import org.springframework.data.domain.Pageable;
 import vn.ptit.ktx.common.dto.PageResponse;
@@ -15,6 +16,8 @@ public interface RoomService {
     RoomResponse update(Long id, RoomRequest request);
 
     RoomResponse getById(Long id);
+
+    List<RoomResponse> getByIds(Collection<Long> ids);
 
     PageResponse<RoomResponse> list(Long buildingId, RoomStatus status, Pageable pageable);
 

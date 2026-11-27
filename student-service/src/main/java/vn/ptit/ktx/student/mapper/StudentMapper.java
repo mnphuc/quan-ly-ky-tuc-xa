@@ -10,12 +10,15 @@ public class StudentMapper {
 
     public Student toEntity(StudentRequest request) {
         Student student = new Student();
+        student.setUserId(request.getUserId());
         apply(student, request);
         return student;
     }
 
     public void apply(Student student, StudentRequest request) {
-        student.setUserId(request.getUserId());
+        if (request.getUserId() != null) {
+            student.setUserId(request.getUserId());
+        }
         student.setStudentCode(request.getStudentCode().trim());
         student.setFullName(request.getFullName().trim());
         student.setGender(request.getGender());

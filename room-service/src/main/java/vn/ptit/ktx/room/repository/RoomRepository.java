@@ -1,6 +1,7 @@
 package vn.ptit.ktx.room.repository;
 
 import jakarta.persistence.LockModeType;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -22,6 +23,9 @@ public interface RoomRepository extends JpaRepository<Room, Long>, JpaSpecificat
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from Room r join fetch r.building where r.id = :id")
     Optional<Room> findByIdForUpdate(@Param("id") Long id);
+
+    @EntityGraph(attributePaths = "building")
+    List<Room> findAllByIdIn(Collection<Long> ids);
 
     @Override
     @EntityGraph(attributePaths = "building")

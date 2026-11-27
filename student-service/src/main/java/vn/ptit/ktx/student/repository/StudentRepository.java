@@ -11,5 +11,9 @@ public interface StudentRepository extends JpaRepository<Student, Long>, JpaSpec
 
     boolean existsByStudentCodeAndIdNot(String studentCode, Long id);
 
+    boolean existsByUserId(Long userId);
+
+    boolean existsByUserIdAndIdNot(Long userId, Long id);
+
     Optional<Student> findByUserId(Long userId);
 }

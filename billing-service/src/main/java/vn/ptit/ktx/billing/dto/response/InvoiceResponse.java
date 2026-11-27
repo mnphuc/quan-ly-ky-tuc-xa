@@ -14,7 +14,11 @@ public class InvoiceResponse {
     private String invoiceCode;
     private Long contractId;
     private Long roomId;
+    private String roomNumber;
+    private String buildingName;
     private Long studentId;
+    private String studentCode;
+    private String studentName;
     private Integer month;
     private Integer year;
     private BigDecimal roomFee;

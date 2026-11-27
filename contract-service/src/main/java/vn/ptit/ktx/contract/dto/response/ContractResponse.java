@@ -12,7 +12,11 @@ public class ContractResponse {
     private Long id;
     private String contractCode;
     private Long studentId;
+    private String studentCode;
+    private String studentName;
     private Long roomId;
+    private String roomNumber;
+    private String buildingName;
     private LocalDate startDate;
     private LocalDate endDate;
     private BigDecimal monthlyFee;

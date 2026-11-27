@@ -1,13 +1,20 @@
 package vn.ptit.ktx.contract.client;
 
 import feign.FeignException;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import vn.ptit.ktx.common.exception.BusinessException;
 import vn.ptit.ktx.common.exception.ResourceNotFoundException;
 import vn.ptit.ktx.contract.client.dto.RoomInfo;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class RoomGateway {
@@ -21,6 +28,22 @@ public class RoomGateway {
             throw new ResourceNotFoundException("Room", roomId);
         } catch (FeignException e) {
             throw unavailable();
+        }
+    }
+
+    public Map<Long, RoomInfo> findByIds(Collection<Long> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        try {
+            List<RoomInfo> rooms = roomClient.getByIds(List.copyOf(ids)).getData();
+            if (rooms == null) {
+                return Map.of();
+            }
+            return rooms.stream().collect(Collectors.toMap(RoomInfo::getId, Function.identity(), (a, b) -> a));
+        } catch (FeignException e) {
+            log.warn("Could not fetch room details for enrichment: {}", e.getMessage());
+            return Map.of();
         }
     }
 

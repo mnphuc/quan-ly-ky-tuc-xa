@@ -1,5 +1,7 @@
 package vn.ptit.ktx.student.service.impl;
 
+import java.util.Collection;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -21,6 +23,8 @@ import vn.ptit.ktx.student.service.StudentService;
 @Transactional(readOnly = true)
 public class StudentServiceImpl implements StudentService {
 
+    private static final int MAX_BATCH_SIZE = 200;
+
     private final StudentRepository studentRepository;
     private final StudentMapper studentMapper;
 
@@ -29,6 +33,9 @@ public class StudentServiceImpl implements StudentService {
     public StudentResponse create(StudentRequest request) {
         if (studentRepository.existsByStudentCode(request.getStudentCode().trim())) {
             throw new BusinessException("Student code already exists", HttpStatus.CONFLICT);
+        }
+        if (request.getUserId() != null && studentRepository.existsByUserId(request.getUserId())) {
+            throw new BusinessException("User already has a student profile", HttpStatus.CONFLICT);
         }
         Student student = studentRepository.save(studentMapper.toEntity(request));
         return studentMapper.toResponse(student);
@@ -40,6 +47,10 @@ public class StudentServiceImpl implements StudentService {
         Student student = findOrThrow(id);
         if (studentRepository.existsByStudentCodeAndIdNot(request.getStudentCode().trim(), id)) {
             throw new BusinessException("Student code already exists", HttpStatus.CONFLICT);
+        }
+        if (request.getUserId() != null
+                && studentRepository.existsByUserIdAndIdNot(request.getUserId(), id)) {
+            throw new BusinessException("User already has a student profile", HttpStatus.CONFLICT);
         }
         studentMapper.apply(student, request);
         return studentMapper.toResponse(studentRepository.save(student));
@@ -55,6 +66,16 @@ public class StudentServiceImpl implements StudentService {
         return studentRepository.findByUserId(userId)
                 .map(studentMapper::toResponse)
                 .orElseThrow(() -> new ResourceNotFoundException("Student profile not found for user id: " + userId));
+    }
+
+    @Override
+    public List<StudentResponse> getByIds(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return studentRepository.findAllById(ids.stream().limit(MAX_BATCH_SIZE).toList()).stream()
+                .map(studentMapper::toResponse)
+                .toList();
     }
 
     @Override

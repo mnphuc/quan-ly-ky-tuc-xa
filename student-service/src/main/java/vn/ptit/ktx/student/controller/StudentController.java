@@ -1,6 +1,7 @@
 package vn.ptit.ktx.student.controller;
 
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -48,6 +49,11 @@ public class StudentController {
     @GetMapping("/me")
     public ApiResponse<StudentResponse> me(@RequestHeader("X-User-Id") Long userId) {
         return ApiResponse.ok(studentService.getByUserId(userId));
+    }
+
+    @GetMapping("/batch")
+    public ApiResponse<List<StudentResponse>> batch(@RequestParam(required = false) List<Long> ids) {
+        return ApiResponse.ok(studentService.getByIds(ids));
     }
 
     @GetMapping("/{id}")

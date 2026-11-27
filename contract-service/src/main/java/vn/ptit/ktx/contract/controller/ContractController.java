@@ -11,11 +11,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import vn.ptit.ktx.common.dto.ApiResponse;
 import vn.ptit.ktx.common.dto.PageResponse;
+import vn.ptit.ktx.common.security.SecurityHeaders;
 import vn.ptit.ktx.contract.dto.request.ContractRequest;
 import vn.ptit.ktx.contract.dto.response.ContractResponse;
 import vn.ptit.ktx.contract.entity.ContractStatus;
@@ -35,6 +37,8 @@ public class ContractController {
 
     @GetMapping
     public ApiResponse<PageResponse<ContractResponse>> list(
+            @RequestHeader(value = SecurityHeaders.USER_ID, required = false) Long userId,
+            @RequestHeader(value = SecurityHeaders.USER_ROLE, required = false) String role,
             @RequestParam(required = false) Long studentId,
             @RequestParam(required = false) Long roomId,
             @RequestParam(required = false) ContractStatus status,
@@ -42,12 +46,15 @@ public class ContractController {
             @RequestParam(defaultValue = "10") int size) {
         PageRequest pageable = PageRequest.of(
                 Math.max(page, 0), Math.min(Math.max(size, 1), 100), Sort.by("id").descending());
-        return ApiResponse.ok(contractService.list(studentId, roomId, status, pageable));
+        return ApiResponse.ok(contractService.list(userId, role, studentId, roomId, status, pageable));
     }
 
     @GetMapping("/{id}")
-    public ApiResponse<ContractResponse> getById(@PathVariable Long id) {
-        return ApiResponse.ok(contractService.getById(id));
+    public ApiResponse<ContractResponse> getById(
+            @RequestHeader(value = SecurityHeaders.USER_ID, required = false) Long userId,
+            @RequestHeader(value = SecurityHeaders.USER_ROLE, required = false) String role,
+            @PathVariable Long id) {
+        return ApiResponse.ok(contractService.getById(userId, role, id));
     }
 
     @PutMapping("/{id}/approve")

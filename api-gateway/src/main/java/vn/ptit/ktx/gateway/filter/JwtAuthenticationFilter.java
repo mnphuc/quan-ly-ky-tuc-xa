@@ -18,18 +18,17 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 import vn.ptit.ktx.common.security.JwtClaims;
 import vn.ptit.ktx.common.security.JwtUtil;
+import vn.ptit.ktx.common.security.SecurityHeaders;
 
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
 
-    public static final String HEADER_USER_ID = "X-User-Id";
-    public static final String HEADER_USER_ROLE = "X-User-Role";
-
     private static final String BEARER_PREFIX = "Bearer ";
     private static final List<String> PUBLIC_PATHS = List.of("/api/auth/login", "/api/auth/register");
 
     private final JwtUtil jwtUtil;
+    private final RoleAccessPolicy accessPolicy;
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
@@ -51,12 +50,16 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
             return unauthorized(exchange, "Invalid or expired token");
         }
 
+        if (!accessPolicy.isAllowed(claims.role(), request.getMethod(), request.getPath().value())) {
+            return forbidden(exchange, "Access denied");
+        }
+
         ServerHttpRequest authenticated = request.mutate()
                 .headers(headers -> {
-                    headers.remove(HEADER_USER_ID);
-                    headers.remove(HEADER_USER_ROLE);
-                    headers.add(HEADER_USER_ID, String.valueOf(claims.userId()));
-                    headers.add(HEADER_USER_ROLE, claims.role());
+                    headers.remove(SecurityHeaders.USER_ID);
+                    headers.remove(SecurityHeaders.USER_ROLE);
+                    headers.add(SecurityHeaders.USER_ID, String.valueOf(claims.userId()));
+                    headers.add(SecurityHeaders.USER_ROLE, claims.role());
                 })
                 .build();
         return chain.filter(exchange.mutate().request(authenticated).build());
@@ -74,15 +77,23 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
     private ServerHttpRequest stripIdentityHeaders(ServerHttpRequest request) {
         return request.mutate()
                 .headers(headers -> {
-                    headers.remove(HEADER_USER_ID);
-                    headers.remove(HEADER_USER_ROLE);
+                    headers.remove(SecurityHeaders.USER_ID);
+                    headers.remove(SecurityHeaders.USER_ROLE);
                 })
                 .build();
     }
 
     private Mono<Void> unauthorized(ServerWebExchange exchange, String message) {
+        return reject(exchange, HttpStatus.UNAUTHORIZED, message);
+    }
+
+    private Mono<Void> forbidden(ServerWebExchange exchange, String message) {
+        return reject(exchange, HttpStatus.FORBIDDEN, message);
+    }
+
+    private Mono<Void> reject(ServerWebExchange exchange, HttpStatus status, String message) {
         ServerHttpResponse response = exchange.getResponse();
-        response.setStatusCode(HttpStatus.UNAUTHORIZED);
+        response.setStatusCode(status);
         response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
         String body = "{\"success\":false,\"message\":\"" + message + "\"}";
         DataBuffer buffer = response.bufferFactory().wrap(body.getBytes(StandardCharsets.UTF_8));

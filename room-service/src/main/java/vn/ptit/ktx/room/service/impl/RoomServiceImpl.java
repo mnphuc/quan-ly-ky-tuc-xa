@@ -1,5 +1,6 @@
 package vn.ptit.ktx.room.service.impl;
 
+import java.util.Collection;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +27,8 @@ import vn.ptit.ktx.room.service.RoomService;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class RoomServiceImpl implements RoomService {
+
+    private static final int MAX_BATCH_SIZE = 200;
 
     private final RoomRepository roomRepository;
     private final BuildingRepository buildingRepository;
@@ -62,6 +65,16 @@ public class RoomServiceImpl implements RoomService {
     @Override
     public RoomResponse getById(Long id) {
         return roomMapper.toResponse(findRoom(id));
+    }
+
+    @Override
+    public List<RoomResponse> getByIds(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return roomRepository.findAllByIdIn(ids.stream().limit(MAX_BATCH_SIZE).toList()).stream()
+                .map(roomMapper::toResponse)
+                .toList();
     }
 
     @Override

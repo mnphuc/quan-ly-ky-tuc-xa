@@ -10,9 +10,10 @@ public interface ContractService {
 
     ContractResponse create(ContractRequest request);
 
-    ContractResponse getById(Long id);
+    ContractResponse getById(Long userId, String role, Long id);
 
-    PageResponse<ContractResponse> list(Long studentId, Long roomId, ContractStatus status, Pageable pageable);
+    PageResponse<ContractResponse> list(
+            Long userId, String role, Long studentId, Long roomId, ContractStatus status, Pageable pageable);
 
     ContractResponse approve(Long id);
 
