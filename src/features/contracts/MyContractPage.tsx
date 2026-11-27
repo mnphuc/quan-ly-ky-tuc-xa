@@ -1,0 +1,79 @@
+import { CalendarRange, DoorOpen, Wallet } from 'lucide-react'
+import { PageHeader } from '@/components/common/PageHeader'
+import { StatusBadge } from '@/components/common/StatusBadge'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
+import { formatCurrency, formatDate } from '@/lib/format'
+import { useAllRooms } from '../rooms/hooks'
+import { useContracts } from './hooks'
+
+export default function MyContractPage() {
+  const { data, isLoading } = useContracts({ page: 0, size: 50 })
+  const { data: rooms = [] } = useAllRooms()
+
+  const contracts = data?.content ?? []
+
+  return (
+    <>
+      <PageHeader
+        title="Hợp đồng của tôi"
+        description="Thông tin hợp đồng nội trú của bạn"
+      />
+      {isLoading ? (
+        <Skeleton className="h-48 w-full" />
+      ) : contracts.length === 0 ? (
+        <Card>
+          <CardContent className="py-10 text-center text-muted-foreground">
+            Bạn chưa có hợp đồng nội trú nào.
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-2">
+          {contracts.map((contract) => {
+            const room = rooms.find((item) => item.id === contract.roomId)
+            return (
+              <Card key={contract.id}>
+                <CardHeader>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="space-y-1">
+                      <CardTitle>{contract.contractCode}</CardTitle>
+                      <CardDescription>
+                        {room
+                          ? `${room.buildingName} - Phòng ${room.roomNumber}`
+                          : `Phòng #${contract.roomId}`}
+                      </CardDescription>
+                    </div>
+                    <StatusBadge type="contract" status={contract.status} />
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-3 text-sm">
+                  <div className="flex items-center gap-2">
+                    <CalendarRange className="size-4 text-muted-foreground" />
+                    <span>
+                      {formatDate(contract.startDate)} -{' '}
+                      {formatDate(contract.endDate)}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Wallet className="size-4 text-muted-foreground" />
+                    <span>Phí hàng tháng: {formatCurrency(contract.monthlyFee)}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <DoorOpen className="size-4 text-muted-foreground" />
+                    <span>Đặt cọc: {formatCurrency(contract.deposit)}</span>
+                  </div>
+                </CardContent>
+              </Card>
+            )
+          })}
+        </div>
+      )}
+    </>
+  )
+}

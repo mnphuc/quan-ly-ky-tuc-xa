@@ -1,0 +1,226 @@
+import { Controller, useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { FormField } from '@/components/common/FormField'
+import { SelectInput } from '@/components/common/SelectInput'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { FieldGroup } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import type { Contract } from '@/types'
+import { useGenerateInvoice } from './hooks'
+
+const meterField = (label: string) =>
+  z
+    .number({ error: `Vui lòng nhập ${label}` })
+    .min(0, `${label} không hợp lệ`)
+
+const schema = z
+  .object({
+    contractId: z.string().min(1, 'Vui lòng chọn hợp đồng'),
+    month: z
+      .number({ error: 'Vui lòng nhập tháng' })
+      .int()
+      .min(1, 'Tháng từ 1 đến 12')
+      .max(12, 'Tháng từ 1 đến 12'),
+    year: z
+      .number({ error: 'Vui lòng nhập năm' })
+      .int()
+      .min(2000, 'Năm không hợp lệ')
+      .max(2100, 'Năm không hợp lệ'),
+    electricityOld: meterField('chỉ số điện cũ'),
+    electricityNew: meterField('chỉ số điện mới'),
+    waterOld: meterField('chỉ số nước cũ'),
+    waterNew: meterField('chỉ số nước mới'),
+  })
+  .refine((values) => values.electricityNew >= values.electricityOld, {
+    path: ['electricityNew'],
+    message: 'Chỉ số mới phải lớn hơn hoặc bằng chỉ số cũ',
+  })
+  .refine((values) => values.waterNew >= values.waterOld, {
+    path: ['waterNew'],
+    message: 'Chỉ số mới phải lớn hơn hoặc bằng chỉ số cũ',
+  })
+
+type FormValues = z.infer<typeof schema>
+
+function getDefaultValues(): FormValues {
+  const now = new Date()
+  return {
+    contractId: '',
+    month: now.getMonth() + 1,
+    year: now.getFullYear(),
+    electricityOld: 0,
+    electricityNew: 0,
+    waterOld: 0,
+    waterNew: 0,
+  }
+}
+
+function InvoiceGenerateForm({
+  contractOptions,
+  onClose,
+}: {
+  contractOptions: { value: string; label: string }[]
+  onClose: () => void
+}) {
+  const mutation = useGenerateInvoice(onClose)
+  const {
+    register,
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<FormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: getDefaultValues(),
+  })
+
+  const onSubmit = handleSubmit((values) =>
+    mutation.mutate({ ...values, contractId: Number(values.contractId) }),
+  )
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-6">
+      <FieldGroup className="grid gap-4 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <FormField
+            label="Hợp đồng"
+            htmlFor="contractId"
+            error={errors.contractId?.message}
+          >
+            <Controller
+              control={control}
+              name="contractId"
+              render={({ field }) => (
+                <SelectInput
+                  id="contractId"
+                  value={field.value}
+                  onChange={field.onChange}
+                  options={contractOptions}
+                  placeholder="Chọn hợp đồng đang hiệu lực"
+                />
+              )}
+            />
+          </FormField>
+        </div>
+        <FormField label="Tháng" htmlFor="month" error={errors.month?.message}>
+          <Input
+            id="month"
+            type="number"
+            min={1}
+            max={12}
+            {...register('month', { valueAsNumber: true })}
+          />
+        </FormField>
+        <FormField label="Năm" htmlFor="year" error={errors.year?.message}>
+          <Input
+            id="year"
+            type="number"
+            {...register('year', { valueAsNumber: true })}
+          />
+        </FormField>
+        <FormField
+          label="Chỉ số điện cũ"
+          htmlFor="electricityOld"
+          error={errors.electricityOld?.message}
+        >
+          <Input
+            id="electricityOld"
+            type="number"
+            min={0}
+            {...register('electricityOld', { valueAsNumber: true })}
+          />
+        </FormField>
+        <FormField
+          label="Chỉ số điện mới"
+          htmlFor="electricityNew"
+          error={errors.electricityNew?.message}
+        >
+          <Input
+            id="electricityNew"
+            type="number"
+            min={0}
+            {...register('electricityNew', { valueAsNumber: true })}
+          />
+        </FormField>
+        <FormField
+          label="Chỉ số nước cũ"
+          htmlFor="waterOld"
+          error={errors.waterOld?.message}
+        >
+          <Input
+            id="waterOld"
+            type="number"
+            min={0}
+            {...register('waterOld', { valueAsNumber: true })}
+          />
+        </FormField>
+        <FormField
+          label="Chỉ số nước mới"
+          htmlFor="waterNew"
+          error={errors.waterNew?.message}
+        >
+          <Input
+            id="waterNew"
+            type="number"
+            min={0}
+            {...register('waterNew', { valueAsNumber: true })}
+          />
+        </FormField>
+      </FieldGroup>
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onClose}>
+          Hủy
+        </Button>
+        <Button type="submit" disabled={mutation.isPending}>
+          {mutation.isPending ? 'Đang tạo...' : 'Tạo hóa đơn'}
+        </Button>
+      </DialogFooter>
+    </form>
+  )
+}
+
+interface InvoiceGenerateDialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  contracts: Contract[]
+  getContractLabel: (contract: Contract) => string
+}
+
+export function InvoiceGenerateDialog({
+  open,
+  onOpenChange,
+  contracts,
+  getContractLabel,
+}: InvoiceGenerateDialogProps) {
+  const contractOptions = contracts
+    .filter((contract) => contract.status === 'ACTIVE')
+    .map((contract) => ({
+      value: String(contract.id),
+      label: getContractLabel(contract),
+    }))
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Tạo hóa đơn</DialogTitle>
+          <DialogDescription>
+            Nhập chỉ số điện nước để hệ thống tính tiền hàng tháng.
+          </DialogDescription>
+        </DialogHeader>
+        <InvoiceGenerateForm
+          contractOptions={contractOptions}
+          onClose={() => onOpenChange(false)}
+        />
+      </DialogContent>
+    </Dialog>
+  )
+}
