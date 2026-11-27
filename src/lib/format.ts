@@ -21,9 +21,19 @@ export function formatCurrency(value: number | null | undefined) {
   return currencyFormatter.format(value ?? 0)
 }
 
+const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/
+
+function parseDate(value: string) {
+  const match = DATE_ONLY_PATTERN.exec(value)
+  if (match) {
+    return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+  }
+  return new Date(value)
+}
+
 export function formatDate(value: string | null | undefined) {
   if (!value) return '-'
-  const date = new Date(value)
+  const date = parseDate(value)
   return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date)
 }
 

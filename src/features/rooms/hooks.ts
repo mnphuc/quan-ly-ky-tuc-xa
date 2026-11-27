@@ -7,9 +7,10 @@ import {
 import { toast } from 'sonner'
 import { getErrorMessage } from '@/api/client'
 import { roomsApi } from '@/api/rooms'
-import type { PageParams, RoomRequest } from '@/types'
+import { MAX_PAGE_SIZE } from '@/lib/constants'
+import type { RoomListParams, RoomRequest } from '@/types'
 
-export function useRooms(params: PageParams) {
+export function useRooms(params: RoomListParams) {
   return useQuery({
     queryKey: ['rooms', params],
     queryFn: () => roomsApi.list(params),
@@ -20,7 +21,7 @@ export function useRooms(params: PageParams) {
 export function useAllRooms(enabled = true) {
   return useQuery({
     queryKey: ['rooms', 'all'],
-    queryFn: () => roomsApi.list({ page: 0, size: 1000 }),
+    queryFn: () => roomsApi.list({ page: 0, size: MAX_PAGE_SIZE }),
     select: (data) => data.content,
     enabled,
   })

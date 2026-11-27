@@ -45,9 +45,13 @@ export default function StudentsPage() {
       header: 'Ngày sinh',
       cell: (row) => formatDate(row.dateOfBirth),
     },
-    { key: 'phone', header: 'Điện thoại', cell: (row) => row.phone },
-    { key: 'faculty', header: 'Khoa', cell: (row) => row.faculty },
-    { key: 'className', header: 'Lớp', cell: (row) => row.className },
+    { key: 'phone', header: 'Điện thoại', cell: (row) => row.phone ?? '-' },
+    { key: 'faculty', header: 'Khoa', cell: (row) => row.faculty ?? '-' },
+    {
+      key: 'className',
+      header: 'Lớp',
+      cell: (row) => row.className ?? '-',
+    },
     {
       key: 'actions',
       header: '',
@@ -98,7 +102,7 @@ export default function StudentsPage() {
           setKeyword(value)
           setPage(0)
         }}
-        placeholder="Tìm theo mã, họ tên, lớp..."
+        placeholder="Tìm theo mã, họ tên, email..."
       />
       <DataTable
         columns={columns}

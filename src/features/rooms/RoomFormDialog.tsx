@@ -14,18 +14,24 @@ import {
 } from '@/components/ui/dialog'
 import { FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { ROOM_STATUS_LABELS } from '@/lib/constants'
+import { ROOM_STATUS_LABELS, ROOM_TYPE_LABELS } from '@/lib/constants'
 import type { Building, Room } from '@/types'
 import { useSaveRoom } from './hooks'
 
 const schema = z.object({
   buildingId: z.string().min(1, 'Vui lòng chọn tòa nhà'),
-  roomNumber: z.string().trim().min(1, 'Vui lòng nhập số phòng'),
+  roomNumber: z
+    .string()
+    .trim()
+    .min(1, 'Vui lòng nhập số phòng')
+    .max(20, 'Số phòng tối đa 20 ký tự'),
   floor: z
     .number({ error: 'Vui lòng nhập tầng' })
     .int('Tầng phải là số nguyên')
-    .min(1, 'Tầng tối thiểu là 1'),
-  roomType: z.string().trim().min(1, 'Vui lòng nhập loại phòng'),
+    .min(0, 'Tầng tối thiểu là 0'),
+  roomType: z.enum(['STANDARD', 'SERVICE', 'VIP'], {
+    error: 'Vui lòng chọn loại phòng',
+  }),
   capacity: z
     .number({ error: 'Vui lòng nhập sức chứa' })
     .int('Sức chứa phải là số nguyên')
@@ -37,6 +43,10 @@ const schema = z.object({
 })
 
 type FormValues = z.infer<typeof schema>
+
+const roomTypeOptions = Object.entries(ROOM_TYPE_LABELS).map(
+  ([value, label]) => ({ value, label }),
+)
 
 const statusOptions = Object.entries(ROOM_STATUS_LABELS).map(
   ([value, label]) => ({ value, label }),
@@ -63,7 +73,7 @@ function RoomForm({
       buildingId: room ? String(room.buildingId) : '',
       roomNumber: room?.roomNumber ?? '',
       floor: room?.floor ?? 1,
-      roomType: room?.roomType ?? '',
+      roomType: room?.roomType,
       capacity: room?.capacity ?? 4,
       pricePerMonth: room?.pricePerMonth ?? 0,
       status: room?.status ?? 'AVAILABLE',
@@ -119,7 +129,7 @@ function RoomForm({
           <Input
             id="floor"
             type="number"
-            min={1}
+            min={0}
             {...register('floor', { valueAsNumber: true })}
           />
         </FormField>
@@ -128,10 +138,18 @@ function RoomForm({
           htmlFor="roomType"
           error={errors.roomType?.message}
         >
-          <Input
-            id="roomType"
-            placeholder="VD: Phòng 4 người"
-            {...register('roomType')}
+          <Controller
+            control={control}
+            name="roomType"
+            render={({ field }) => (
+              <SelectInput
+                id="roomType"
+                value={field.value ?? ''}
+                onChange={field.onChange}
+                options={roomTypeOptions}
+                placeholder="Chọn loại phòng"
+              />
+            )}
           />
         </FormField>
         <FormField

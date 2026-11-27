@@ -1,9 +1,15 @@
 import { apiClient, unwrap } from './client'
-import type { PageParams, PageResponse, Student, StudentRequest } from '@/types'
+import type {
+  PageResponse,
+  Student,
+  StudentListParams,
+  StudentRequest,
+} from '@/types'
 
 export const studentsApi = {
-  list: (params?: PageParams) =>
+  list: (params?: StudentListParams) =>
     unwrap<PageResponse<Student>>(apiClient.get('/students', { params })),
+  me: () => unwrap<Student>(apiClient.get('/students/me')),
   get: (id: number) => unwrap<Student>(apiClient.get(`/students/${id}`)),
   create: (payload: StudentRequest) =>
     unwrap<Student>(apiClient.post('/students', payload)),

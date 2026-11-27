@@ -7,6 +7,7 @@ import {
 import { toast } from 'sonner'
 import { buildingsApi } from '@/api/buildings'
 import { getErrorMessage } from '@/api/client'
+import { MAX_PAGE_SIZE } from '@/lib/constants'
 import type { BuildingRequest, PageParams } from '@/types'
 
 export function useBuildings(params: PageParams) {
@@ -20,7 +21,7 @@ export function useBuildings(params: PageParams) {
 export function useAllBuildings(enabled = true) {
   return useQuery({
     queryKey: ['buildings', 'all'],
-    queryFn: () => buildingsApi.list({ page: 0, size: 1000 }),
+    queryFn: () => buildingsApi.list({ page: 0, size: MAX_PAGE_SIZE }),
     select: (data) => data.content,
     enabled,
   })

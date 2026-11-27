@@ -20,18 +20,46 @@ import type { Student } from '@/types'
 import { useSaveStudent } from './hooks'
 
 const schema = z.object({
-  studentCode: z.string().trim().min(1, 'Vui lòng nhập mã sinh viên'),
-  fullName: z.string().trim().min(1, 'Vui lòng nhập họ tên'),
-  gender: z.enum(['MALE', 'FEMALE'], { error: 'Vui lòng chọn giới tính' }),
-  dateOfBirth: z.string().min(1, 'Vui lòng chọn ngày sinh'),
+  studentCode: z
+    .string()
+    .trim()
+    .min(1, 'Vui lòng nhập mã sinh viên')
+    .max(30, 'Mã sinh viên tối đa 30 ký tự'),
+  fullName: z
+    .string()
+    .trim()
+    .min(1, 'Vui lòng nhập họ tên')
+    .max(100, 'Họ tên tối đa 100 ký tự'),
+  gender: z.enum(['MALE', 'FEMALE', 'OTHER'], {
+    error: 'Vui lòng chọn giới tính',
+  }),
+  dateOfBirth: z
+    .string()
+    .min(1, 'Vui lòng chọn ngày sinh')
+    .refine(
+      (value) => value < new Date().toLocaleDateString('en-CA'),
+      'Ngày sinh phải ở trong quá khứ',
+    ),
   phone: z
     .string()
     .trim()
     .regex(/^(\+84|0)\d{9,10}$/, 'Số điện thoại không hợp lệ'),
-  email: z.email('Email không hợp lệ'),
-  faculty: z.string().trim().min(1, 'Vui lòng nhập khoa'),
-  className: z.string().trim().min(1, 'Vui lòng nhập lớp'),
-  hometown: z.string().trim().min(1, 'Vui lòng nhập quê quán'),
+  email: z.email('Email không hợp lệ').max(100, 'Email tối đa 100 ký tự'),
+  faculty: z
+    .string()
+    .trim()
+    .min(1, 'Vui lòng nhập khoa')
+    .max(100, 'Khoa tối đa 100 ký tự'),
+  className: z
+    .string()
+    .trim()
+    .min(1, 'Vui lòng nhập lớp')
+    .max(50, 'Lớp tối đa 50 ký tự'),
+  hometown: z
+    .string()
+    .trim()
+    .min(1, 'Vui lòng nhập quê quán')
+    .max(150, 'Quê quán tối đa 150 ký tự'),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -76,7 +104,10 @@ function StudentForm({
   })
 
   const onSubmit = handleSubmit((values) =>
-    mutation.mutate({ id: student?.id, payload: values }),
+    mutation.mutate({
+      id: student?.id,
+      payload: { ...values, userId: student?.userId ?? null },
+    }),
   )
 
   return (

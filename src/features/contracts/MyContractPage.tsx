@@ -1,6 +1,7 @@
 import { CalendarRange, DoorOpen, Wallet } from 'lucide-react'
 import { PageHeader } from '@/components/common/PageHeader'
 import { StatusBadge } from '@/components/common/StatusBadge'
+import { StudentProfileNotice } from '@/components/common/StudentProfileNotice'
 import {
   Card,
   CardContent,
@@ -9,13 +10,22 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { MAX_PAGE_SIZE } from '@/lib/constants'
 import { formatCurrency, formatDate } from '@/lib/format'
 import { useAllRooms } from '../rooms/hooks'
+import { useMyStudent } from '../students/hooks'
 import { useContracts } from './hooks'
 
 export default function MyContractPage() {
-  const { data, isLoading } = useContracts({ page: 0, size: 50 })
-  const { data: rooms = [] } = useAllRooms()
+  const student = useMyStudent()
+  const studentId = student.data?.id
+  const contractsQuery = useContracts(
+    { studentId, page: 0, size: MAX_PAGE_SIZE },
+    studentId !== undefined,
+  )
+  const { data: rooms = [] } = useAllRooms(studentId !== undefined)
+  const data = contractsQuery.data
+  const isLoading = student.isLoading || contractsQuery.isLoading
 
   const contracts = data?.content ?? []
 
@@ -25,7 +35,9 @@ export default function MyContractPage() {
         title="Hợp đồng của tôi"
         description="Thông tin hợp đồng nội trú của bạn"
       />
-      {isLoading ? (
+      {student.isError ? (
+        <StudentProfileNotice error={student.error} />
+      ) : isLoading ? (
         <Skeleton className="h-48 w-full" />
       ) : contracts.length === 0 ? (
         <Card>

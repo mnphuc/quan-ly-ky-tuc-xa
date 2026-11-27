@@ -7,20 +7,23 @@ import {
 import { toast } from 'sonner'
 import { getErrorMessage } from '@/api/client'
 import { contractsApi } from '@/api/contracts'
-import type { ContractRequest, PageParams } from '@/types'
+import { MAX_PAGE_SIZE } from '@/lib/constants'
+import type { ContractListParams, ContractRequest } from '@/types'
 
-export function useContracts(params: PageParams) {
+export function useContracts(params: ContractListParams, enabled = true) {
   return useQuery({
     queryKey: ['contracts', params],
     queryFn: () => contractsApi.list(params),
     placeholderData: keepPreviousData,
+    enabled,
   })
 }
 
-export function useAllContracts(enabled = true) {
+export function useActiveContracts(enabled = true) {
   return useQuery({
-    queryKey: ['contracts', 'all'],
-    queryFn: () => contractsApi.list({ page: 0, size: 1000 }),
+    queryKey: ['contracts', 'active'],
+    queryFn: () =>
+      contractsApi.list({ status: 'ACTIVE', page: 0, size: MAX_PAGE_SIZE }),
     select: (data) => data.content,
     enabled,
   })

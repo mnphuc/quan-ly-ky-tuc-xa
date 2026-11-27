@@ -1,8 +1,10 @@
 export type Role = 'ADMIN' | 'MANAGER' | 'STUDENT'
 
-export type Gender = 'MALE' | 'FEMALE'
+export type Gender = 'MALE' | 'FEMALE' | 'OTHER'
 
-export type BuildingGender = Gender | 'MIXED'
+export type GenderRestriction = 'MALE' | 'FEMALE' | 'ANY'
+
+export type RoomType = 'STANDARD' | 'SERVICE' | 'VIP'
 
 export type RoomStatus = 'AVAILABLE' | 'FULL' | 'MAINTENANCE'
 
@@ -14,6 +16,8 @@ export interface ApiResponse<T> {
   success: boolean
   message: string
   data: T
+  errors?: Record<string, string>
+  timestamp?: string
 }
 
 export interface PageResponse<T> {
@@ -22,12 +26,42 @@ export interface PageResponse<T> {
   size: number
   totalElements: number
   totalPages: number
+  last: boolean
 }
 
 export interface PageParams {
   page?: number
   size?: number
+}
+
+export interface StudentListParams extends PageParams {
   keyword?: string
+  faculty?: string
+}
+
+export interface RoomListParams extends PageParams {
+  buildingId?: number
+  status?: RoomStatus
+}
+
+export interface AvailableRoomParams {
+  buildingId?: number
+  gender?: GenderRestriction
+}
+
+export interface ContractListParams extends PageParams {
+  studentId?: number
+  roomId?: number
+  status?: ContractStatus
+}
+
+export interface InvoiceListParams extends PageParams {
+  contractId?: number
+  studentId?: number
+  roomId?: number
+  status?: InvoiceStatus
+  month?: number
+  year?: number
 }
 
 export interface User {
@@ -36,6 +70,7 @@ export interface User {
   fullName: string
   email: string
   role: Role
+  enabled: boolean
 }
 
 export interface LoginRequest {
@@ -48,12 +83,12 @@ export interface RegisterRequest {
   password: string
   fullName: string
   email: string
-  role?: Role
 }
 
-export interface LoginResponse {
+export interface AuthResponse {
   accessToken: string
   tokenType: string
+  expiresIn: number
   user: User
 }
 
@@ -63,23 +98,23 @@ export interface Student {
   studentCode: string
   fullName: string
   gender: Gender
-  dateOfBirth: string
-  phone: string
-  email: string
-  faculty: string
-  className: string
-  hometown: string
+  dateOfBirth: string | null
+  phone: string | null
+  email: string | null
+  faculty: string | null
+  className: string | null
+  hometown: string | null
 }
 
-export type StudentRequest = Omit<Student, 'id' | 'userId'>
+export type StudentRequest = Omit<Student, 'id'>
 
 export interface Building {
   id: number
   code: string
   name: string
-  gender: BuildingGender
+  genderRestriction: GenderRestriction
   floors: number
-  description: string
+  description: string | null
 }
 
 export type BuildingRequest = Omit<Building, 'id'>
@@ -87,19 +122,26 @@ export type BuildingRequest = Omit<Building, 'id'>
 export interface Room {
   id: number
   buildingId: number
+  buildingCode: string
   buildingName: string
+  genderRestriction: GenderRestriction
   roomNumber: string
   floor: number
-  roomType: string
+  roomType: RoomType
   capacity: number
   currentOccupancy: number
   pricePerMonth: number
   status: RoomStatus
 }
 
-export type RoomRequest = Omit<
+export type RoomRequest = Pick<
   Room,
-  'id' | 'buildingName' | 'currentOccupancy' | 'status'
+  | 'buildingId'
+  | 'roomNumber'
+  | 'floor'
+  | 'roomType'
+  | 'capacity'
+  | 'pricePerMonth'
 > &
   Partial<Pick<Room, 'status'>>
 
@@ -145,8 +187,18 @@ export interface GenerateInvoiceRequest {
   contractId: number
   month: number
   year: number
+}
+
+export interface UtilityReadingRequest {
+  roomId: number
+  month: number
+  year: number
   electricityOld: number
   electricityNew: number
   waterOld: number
   waterNew: number
+}
+
+export interface UtilityReading extends UtilityReadingRequest {
+  id: number
 }

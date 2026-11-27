@@ -1,12 +1,21 @@
 import { useState } from 'react'
 import { PageHeader } from '@/components/common/PageHeader'
+import { StudentProfileNotice } from '@/components/common/StudentProfileNotice'
 import { PAGE_SIZE } from '@/lib/constants'
+import { useMyStudent } from '../students/hooks'
 import { InvoiceTable } from './InvoiceTable'
 import { useInvoices } from './hooks'
 
 export default function MyInvoicesPage() {
   const [page, setPage] = useState(0)
-  const { data, isLoading } = useInvoices({ page, size: PAGE_SIZE })
+  const student = useMyStudent()
+  const studentId = student.data?.id
+  const invoicesQuery = useInvoices(
+    { studentId, page, size: PAGE_SIZE },
+    studentId !== undefined,
+  )
+  const { data } = invoicesQuery
+  const isLoading = student.isLoading || invoicesQuery.isLoading
 
   return (
     <>
@@ -14,12 +23,16 @@ export default function MyInvoicesPage() {
         title="Hóa đơn của tôi"
         description="Danh sách hóa đơn tiền phòng, điện, nước của bạn"
       />
-      <InvoiceTable
-        data={data}
-        isLoading={isLoading}
-        page={page}
-        onPageChange={setPage}
-      />
+      {student.isError ? (
+        <StudentProfileNotice error={student.error} />
+      ) : (
+        <InvoiceTable
+          data={data}
+          isLoading={isLoading}
+          page={page}
+          onPageChange={setPage}
+        />
+      )}
     </>
   )
 }

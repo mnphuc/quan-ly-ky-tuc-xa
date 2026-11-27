@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { PageHeader } from '@/components/common/PageHeader'
+import { StudentProfileNotice } from '@/components/common/StudentProfileNotice'
 import {
   Card,
   CardContent,
@@ -18,12 +19,13 @@ import {
 } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/hooks/useAuth'
+import { MAX_PAGE_SIZE } from '@/lib/constants'
 import { formatCurrency } from '@/lib/format'
-import { useAllBuildings } from '../buildings/hooks'
-import { useAllContracts } from '../contracts/hooks'
-import { useAllInvoices } from '../invoices/hooks'
-import { useAllRooms } from '../rooms/hooks'
-import { useStudents } from '../students/hooks'
+import { useBuildings } from '../buildings/hooks'
+import { useContracts } from '../contracts/hooks'
+import { useInvoices } from '../invoices/hooks'
+import { useRooms } from '../rooms/hooks'
+import { useMyStudent, useStudents } from '../students/hooks'
 
 interface StatCardProps {
   title: string
@@ -56,27 +58,21 @@ function StatCard({ title, value, hint, icon: Icon, loading }: StatCardProps) {
 
 function StaffDashboard() {
   const students = useStudents({ page: 0, size: 1 })
-  const buildings = useAllBuildings()
-  const rooms = useAllRooms()
-  const contracts = useAllContracts()
-  const invoices = useAllInvoices()
+  const buildings = useBuildings({ page: 0, size: 1 })
+  const rooms = useRooms({ page: 0, size: MAX_PAGE_SIZE })
+  const availableRooms = useRooms({ status: 'AVAILABLE', page: 0, size: 1 })
+  const activeContracts = useContracts({ status: 'ACTIVE', page: 0, size: 1 })
+  const pendingContracts = useContracts({ status: 'PENDING', page: 0, size: 1 })
+  const invoices = useInvoices({ page: 0, size: MAX_PAGE_SIZE })
 
-  const roomList = rooms.data ?? []
-  const contractList = contracts.data ?? []
-  const invoiceList = invoices.data ?? []
+  const roomList = rooms.data?.content ?? []
+  const invoiceList = invoices.data?.content ?? []
 
-  const availableRooms = roomList.filter((room) => room.status === 'AVAILABLE').length
   const totalCapacity = roomList.reduce((sum, room) => sum + room.capacity, 0)
   const totalOccupancy = roomList.reduce(
     (sum, room) => sum + room.currentOccupancy,
     0,
   )
-  const activeContracts = contractList.filter(
-    (contract) => contract.status === 'ACTIVE',
-  ).length
-  const pendingContracts = contractList.filter(
-    (contract) => contract.status === 'PENDING',
-  ).length
   const unpaidInvoices = invoiceList.filter(
     (invoice) => invoice.status !== 'PAID',
   )
@@ -95,24 +91,24 @@ function StaffDashboard() {
       />
       <StatCard
         title="Tòa nhà"
-        value={buildings.data?.length ?? 0}
+        value={buildings.data?.totalElements ?? 0}
         hint="Số tòa nhà ký túc xá"
         icon={Building2}
         loading={buildings.isLoading}
       />
       <StatCard
         title="Phòng"
-        value={roomList.length}
-        hint={`${availableRooms} phòng còn chỗ · ${totalOccupancy}/${totalCapacity} chỗ đã sử dụng`}
+        value={rooms.data?.totalElements ?? 0}
+        hint={`${availableRooms.data?.totalElements ?? 0} phòng còn chỗ · ${totalOccupancy}/${totalCapacity} chỗ đã sử dụng`}
         icon={DoorOpen}
         loading={rooms.isLoading}
       />
       <StatCard
         title="Hợp đồng đang hiệu lực"
-        value={activeContracts}
-        hint={`${pendingContracts} hợp đồng chờ duyệt`}
+        value={activeContracts.data?.totalElements ?? 0}
+        hint={`${pendingContracts.data?.totalElements ?? 0} hợp đồng chờ duyệt`}
         icon={FileText}
-        loading={contracts.isLoading}
+        loading={activeContracts.isLoading}
       />
       <StatCard
         title="Hóa đơn chưa thanh toán"
@@ -133,15 +129,27 @@ function StaffDashboard() {
 }
 
 function StudentDashboard() {
-  const contracts = useAllContracts()
-  const invoices = useAllInvoices()
-
-  const activeContract = contracts.data?.find(
-    (contract) => contract.status === 'ACTIVE',
+  const student = useMyStudent()
+  const studentId = student.data?.id
+  const enabled = studentId !== undefined
+  const contracts = useContracts(
+    { studentId, status: 'ACTIVE', page: 0, size: 1 },
+    enabled,
   )
-  const unpaid = (invoices.data ?? []).filter(
+  const invoices = useInvoices(
+    { studentId, page: 0, size: MAX_PAGE_SIZE },
+    enabled,
+  )
+
+  if (student.isError) {
+    return <StudentProfileNotice error={student.error} />
+  }
+
+  const activeContract = contracts.data?.content[0]
+  const unpaid = (invoices.data?.content ?? []).filter(
     (invoice) => invoice.status !== 'PAID',
   )
+  const loading = student.isLoading
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -154,14 +162,14 @@ function StudentDashboard() {
             : 'Bạn chưa có hợp đồng đang hiệu lực'
         }
         icon={FileText}
-        loading={contracts.isLoading}
+        loading={loading || contracts.isLoading}
       />
       <StatCard
         title="Hóa đơn cần thanh toán"
         value={unpaid.length}
         hint={`${formatCurrency(unpaid.reduce((sum, invoice) => sum + invoice.totalAmount, 0))} chưa thanh toán`}
         icon={Receipt}
-        loading={invoices.isLoading}
+        loading={loading || invoices.isLoading}
       />
     </div>
   )

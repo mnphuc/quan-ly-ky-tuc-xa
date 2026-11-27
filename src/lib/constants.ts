@@ -1,16 +1,19 @@
 import type {
-  BuildingGender,
   ContractStatus,
   Gender,
+  GenderRestriction,
   InvoiceStatus,
   Role,
   RoomStatus,
+  RoomType,
 } from '@/types'
 
 export const TOKEN_KEY = 'ktx_token'
 export const USER_KEY = 'ktx_user'
 
 export const PAGE_SIZE = 10
+
+export const MAX_PAGE_SIZE = 100
 
 export const STAFF_ROLES: Role[] = ['ADMIN', 'MANAGER']
 
@@ -23,12 +26,19 @@ export const ROLE_LABELS: Record<Role, string> = {
 export const GENDER_LABELS: Record<Gender, string> = {
   MALE: 'Nam',
   FEMALE: 'Nữ',
+  OTHER: 'Khác',
 }
 
-export const BUILDING_GENDER_LABELS: Record<BuildingGender, string> = {
+export const GENDER_RESTRICTION_LABELS: Record<GenderRestriction, string> = {
   MALE: 'Nam',
   FEMALE: 'Nữ',
-  MIXED: 'Nam và nữ',
+  ANY: 'Không giới hạn',
+}
+
+export const ROOM_TYPE_LABELS: Record<RoomType, string> = {
+  STANDARD: 'Tiêu chuẩn',
+  SERVICE: 'Dịch vụ',
+  VIP: 'VIP',
 }
 
 export const ROOM_STATUS_LABELS: Record<RoomStatus, string> = {

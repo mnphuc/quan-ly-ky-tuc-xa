@@ -7,20 +7,33 @@ import {
 import { toast } from 'sonner'
 import { getErrorMessage } from '@/api/client'
 import { invoicesApi } from '@/api/invoices'
-import type { GenerateInvoiceRequest, PageParams } from '@/types'
+import { utilityReadingsApi } from '@/api/utilityReadings'
+import { MAX_PAGE_SIZE } from '@/lib/constants'
+import type {
+  GenerateInvoiceRequest,
+  InvoiceListParams,
+  UtilityReadingRequest,
+} from '@/types'
 
-export function useInvoices(params: PageParams) {
+export type GenerateInvoiceInput = GenerateInvoiceRequest &
+  Pick<
+    UtilityReadingRequest,
+    'roomId' | 'electricityOld' | 'electricityNew' | 'waterOld' | 'waterNew'
+  >
+
+export function useInvoices(params: InvoiceListParams, enabled = true) {
   return useQuery({
     queryKey: ['invoices', params],
     queryFn: () => invoicesApi.list(params),
     placeholderData: keepPreviousData,
+    enabled,
   })
 }
 
 export function useAllInvoices(enabled = true) {
   return useQuery({
     queryKey: ['invoices', 'all'],
-    queryFn: () => invoicesApi.list({ page: 0, size: 1000 }),
+    queryFn: () => invoicesApi.list({ page: 0, size: MAX_PAGE_SIZE }),
     select: (data) => data.content,
     enabled,
   })
@@ -29,7 +42,15 @@ export function useAllInvoices(enabled = true) {
 export function useGenerateInvoice(onDone: () => void) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (payload: GenerateInvoiceRequest) => invoicesApi.generate(payload),
+    mutationFn: async ({
+      contractId,
+      month,
+      year,
+      ...reading
+    }: GenerateInvoiceInput) => {
+      await utilityReadingsApi.save({ ...reading, month, year })
+      return invoicesApi.generate({ contractId, month, year })
+    },
     onSuccess: () => {
       toast.success('Tạo hóa đơn thành công')
       queryClient.invalidateQueries({ queryKey: ['invoices'] })

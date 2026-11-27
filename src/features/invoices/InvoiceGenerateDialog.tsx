@@ -65,9 +65,11 @@ function getDefaultValues(): FormValues {
 }
 
 function InvoiceGenerateForm({
+  contracts,
   contractOptions,
   onClose,
 }: {
+  contracts: Contract[]
   contractOptions: { value: string; label: string }[]
   onClose: () => void
 }) {
@@ -82,9 +84,21 @@ function InvoiceGenerateForm({
     defaultValues: getDefaultValues(),
   })
 
-  const onSubmit = handleSubmit((values) =>
-    mutation.mutate({ ...values, contractId: Number(values.contractId) }),
-  )
+  const onSubmit = handleSubmit((values) => {
+    const contractId = Number(values.contractId)
+    const contract = contracts.find((item) => item.id === contractId)
+    if (!contract) return
+    mutation.mutate({
+      contractId,
+      roomId: contract.roomId,
+      month: values.month,
+      year: values.year,
+      electricityOld: values.electricityOld,
+      electricityNew: values.electricityNew,
+      waterOld: values.waterOld,
+      waterNew: values.waterNew,
+    })
+  })
 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
@@ -135,6 +149,7 @@ function InvoiceGenerateForm({
             id="electricityOld"
             type="number"
             min={0}
+            step="any"
             {...register('electricityOld', { valueAsNumber: true })}
           />
         </FormField>
@@ -147,6 +162,7 @@ function InvoiceGenerateForm({
             id="electricityNew"
             type="number"
             min={0}
+            step="any"
             {...register('electricityNew', { valueAsNumber: true })}
           />
         </FormField>
@@ -159,6 +175,7 @@ function InvoiceGenerateForm({
             id="waterOld"
             type="number"
             min={0}
+            step="any"
             {...register('waterOld', { valueAsNumber: true })}
           />
         </FormField>
@@ -171,6 +188,7 @@ function InvoiceGenerateForm({
             id="waterNew"
             type="number"
             min={0}
+            step="any"
             {...register('waterNew', { valueAsNumber: true })}
           />
         </FormField>
@@ -200,9 +218,10 @@ export function InvoiceGenerateDialog({
   contracts,
   getContractLabel,
 }: InvoiceGenerateDialogProps) {
-  const contractOptions = contracts
-    .filter((contract) => contract.status === 'ACTIVE')
-    .map((contract) => ({
+  const activeContracts = contracts.filter(
+    (contract) => contract.status === 'ACTIVE',
+  )
+  const contractOptions = activeContracts.map((contract) => ({
       value: String(contract.id),
       label: getContractLabel(contract),
     }))
@@ -213,10 +232,11 @@ export function InvoiceGenerateDialog({
         <DialogHeader>
           <DialogTitle>Tạo hóa đơn</DialogTitle>
           <DialogDescription>
-            Nhập chỉ số điện nước để hệ thống tính tiền hàng tháng.
+            Nhập chỉ số điện nước của phòng để hệ thống lưu chỉ số và tính tiền hàng tháng.
           </DialogDescription>
         </DialogHeader>
         <InvoiceGenerateForm
+          contracts={activeContracts}
           contractOptions={contractOptions}
           onClose={() => onOpenChange(false)}
         />

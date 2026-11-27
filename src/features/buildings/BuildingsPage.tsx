@@ -1,34 +1,23 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DataTable, type Column } from '@/components/common/DataTable'
 import { PageHeader } from '@/components/common/PageHeader'
 import { RowActions } from '@/components/common/RowActions'
-import { SearchInput } from '@/components/common/SearchInput'
 import { Button } from '@/components/ui/button'
-import { BUILDING_GENDER_LABELS } from '@/lib/constants'
+import { GENDER_RESTRICTION_LABELS, PAGE_SIZE } from '@/lib/constants'
 import type { Building } from '@/types'
 import { BuildingFormDialog } from './BuildingFormDialog'
 import { useBuildings, useDeleteBuilding } from './hooks'
 
 export default function BuildingsPage() {
-  const [keyword, setKeyword] = useState('')
+  const [page, setPage] = useState(0)
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Building | null>(null)
   const [deleting, setDeleting] = useState<Building | null>(null)
 
-  const { data, isLoading } = useBuildings({ page: 0, size: 1000 })
+  const { data, isLoading } = useBuildings({ page, size: PAGE_SIZE })
   const deleteMutation = useDeleteBuilding(() => setDeleting(null))
-
-  const buildings = useMemo(() => {
-    const term = keyword.trim().toLowerCase()
-    if (!term) return data?.content
-    return data?.content.filter(
-      (building) =>
-        building.code.toLowerCase().includes(term) ||
-        building.name.toLowerCase().includes(term),
-    )
-  }, [data, keyword])
 
   const columns: Column<Building>[] = [
     {
@@ -38,9 +27,10 @@ export default function BuildingsPage() {
     },
     { key: 'name', header: 'Tên tòa nhà', cell: (row) => row.name },
     {
-      key: 'gender',
+      key: 'genderRestriction',
       header: 'Đối tượng',
-      cell: (row) => BUILDING_GENDER_LABELS[row.gender] ?? row.gender,
+      cell: (row) =>
+        GENDER_RESTRICTION_LABELS[row.genderRestriction] ?? row.genderRestriction,
     },
     { key: 'floors', header: 'Số tầng', cell: (row) => row.floors },
     {
@@ -94,17 +84,16 @@ export default function BuildingsPage() {
           </Button>
         }
       />
-      <SearchInput
-        value={keyword}
-        onChange={setKeyword}
-        placeholder="Tìm theo mã hoặc tên tòa nhà..."
-      />
       <DataTable
         columns={columns}
-        data={buildings}
+        data={data?.content}
         rowKey={(row) => row.id}
         isLoading={isLoading}
         emptyText="Chưa có tòa nhà nào"
+        page={data?.page ?? page}
+        totalPages={data?.totalPages}
+        totalElements={data?.totalElements}
+        onPageChange={setPage}
       />
       <BuildingFormDialog
         open={formOpen}

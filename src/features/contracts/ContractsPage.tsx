@@ -4,13 +4,12 @@ import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DataTable, type Column } from '@/components/common/DataTable'
 import { PageHeader } from '@/components/common/PageHeader'
 import { RowActions } from '@/components/common/RowActions'
-import { SearchInput } from '@/components/common/SearchInput'
+import { SelectInput } from '@/components/common/SelectInput'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { Button } from '@/components/ui/button'
-import { useDebounce } from '@/hooks/useDebounce'
-import { PAGE_SIZE } from '@/lib/constants'
+import { CONTRACT_STATUS_LABELS, PAGE_SIZE } from '@/lib/constants'
 import { formatCurrency, formatDate } from '@/lib/format'
-import type { Contract } from '@/types'
+import type { Contract, ContractStatus } from '@/types'
 import { useAllRooms, useAvailableRooms } from '../rooms/hooks'
 import { useAllStudents } from '../students/hooks'
 import { ContractFormDialog } from './ContractFormDialog'
@@ -20,16 +19,25 @@ import {
   useTerminateContract,
 } from './hooks'
 
+const ALL = 'ALL'
+
+const statusFilterOptions = [
+  { value: ALL, label: 'Tất cả trạng thái' },
+  ...Object.entries(CONTRACT_STATUS_LABELS).map(([value, label]) => ({
+    value,
+    label,
+  })),
+]
+
 export default function ContractsPage() {
-  const [keyword, setKeyword] = useState('')
+  const [statusFilter, setStatusFilter] = useState(ALL)
   const [page, setPage] = useState(0)
   const [formOpen, setFormOpen] = useState(false)
   const [approving, setApproving] = useState<Contract | null>(null)
   const [terminating, setTerminating] = useState<Contract | null>(null)
 
-  const debouncedKeyword = useDebounce(keyword)
   const { data, isLoading } = useContracts({
-    keyword: debouncedKeyword || undefined,
+    status: statusFilter === ALL ? undefined : (statusFilter as ContractStatus),
     page,
     size: PAGE_SIZE,
   })
@@ -126,14 +134,16 @@ export default function ContractsPage() {
           </Button>
         }
       />
-      <SearchInput
-        value={keyword}
-        onChange={(value) => {
-          setKeyword(value)
-          setPage(0)
-        }}
-        placeholder="Tìm theo mã hợp đồng..."
-      />
+      <div className="w-full sm:w-56">
+        <SelectInput
+          value={statusFilter}
+          onChange={(value) => {
+            setStatusFilter(value)
+            setPage(0)
+          }}
+          options={statusFilterOptions}
+        />
+      </div>
       <DataTable
         columns={columns}
         data={data?.content}

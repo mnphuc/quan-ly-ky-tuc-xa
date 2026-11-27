@@ -14,26 +14,34 @@ import {
 } from '@/components/ui/dialog'
 import { FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { BUILDING_GENDER_LABELS } from '@/lib/constants'
+import { GENDER_RESTRICTION_LABELS } from '@/lib/constants'
 import type { Building } from '@/types'
 import { useSaveBuilding } from './hooks'
 
 const schema = z.object({
-  code: z.string().trim().min(1, 'Vui lòng nhập mã tòa nhà'),
-  name: z.string().trim().min(1, 'Vui lòng nhập tên tòa nhà'),
-  gender: z.enum(['MALE', 'FEMALE', 'MIXED'], {
+  code: z
+    .string()
+    .trim()
+    .min(1, 'Vui lòng nhập mã tòa nhà')
+    .max(20, 'Mã tòa nhà tối đa 20 ký tự'),
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Vui lòng nhập tên tòa nhà')
+    .max(100, 'Tên tòa nhà tối đa 100 ký tự'),
+  genderRestriction: z.enum(['MALE', 'FEMALE', 'ANY'], {
     error: 'Vui lòng chọn đối tượng',
   }),
   floors: z
     .number({ error: 'Vui lòng nhập số tầng' })
     .int('Số tầng phải là số nguyên')
     .min(1, 'Số tầng tối thiểu là 1'),
-  description: z.string().trim(),
+  description: z.string().trim().max(500, 'Mô tả tối đa 500 ký tự'),
 })
 
 type FormValues = z.infer<typeof schema>
 
-const genderOptions = Object.entries(BUILDING_GENDER_LABELS).map(
+const genderOptions = Object.entries(GENDER_RESTRICTION_LABELS).map(
   ([value, label]) => ({ value, label }),
 )
 
@@ -55,7 +63,7 @@ function BuildingForm({
     defaultValues: {
       code: building?.code ?? '',
       name: building?.name ?? '',
-      gender: building?.gender,
+      genderRestriction: building?.genderRestriction ?? 'ANY',
       floors: building?.floors ?? 5,
       description: building?.description ?? '',
     },
@@ -74,13 +82,17 @@ function BuildingForm({
         <FormField label="Tên tòa nhà" htmlFor="name" error={errors.name?.message}>
           <Input id="name" {...register('name')} />
         </FormField>
-        <FormField label="Đối tượng" htmlFor="gender" error={errors.gender?.message}>
+        <FormField
+          label="Đối tượng"
+          htmlFor="genderRestriction"
+          error={errors.genderRestriction?.message}
+        >
           <Controller
             control={control}
-            name="gender"
+            name="genderRestriction"
             render={({ field }) => (
               <SelectInput
-                id="gender"
+                id="genderRestriction"
                 value={field.value ?? ''}
                 onChange={field.onChange}
                 options={genderOptions}

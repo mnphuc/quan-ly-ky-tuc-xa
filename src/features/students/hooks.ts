@@ -5,11 +5,12 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { getErrorMessage } from '@/api/client'
+import { getErrorMessage, isNotFoundError } from '@/api/client'
 import { studentsApi } from '@/api/students'
-import type { PageParams, StudentRequest } from '@/types'
+import { MAX_PAGE_SIZE } from '@/lib/constants'
+import type { StudentListParams, StudentRequest } from '@/types'
 
-export function useStudents(params: PageParams) {
+export function useStudents(params: StudentListParams) {
   return useQuery({
     queryKey: ['students', params],
     queryFn: () => studentsApi.list(params),
@@ -20,8 +21,17 @@ export function useStudents(params: PageParams) {
 export function useAllStudents(enabled = true) {
   return useQuery({
     queryKey: ['students', 'all'],
-    queryFn: () => studentsApi.list({ page: 0, size: 1000 }),
+    queryFn: () => studentsApi.list({ page: 0, size: MAX_PAGE_SIZE }),
     select: (data) => data.content,
+    enabled,
+  })
+}
+
+export function useMyStudent(enabled = true) {
+  return useQuery({
+    queryKey: ['students', 'me'],
+    queryFn: () => studentsApi.me(),
+    retry: (failureCount, error) => !isNotFoundError(error) && failureCount < 2,
     enabled,
   })
 }
