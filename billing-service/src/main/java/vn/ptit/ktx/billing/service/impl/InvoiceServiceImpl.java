@@ -1,0 +1,129 @@
+package vn.ptit.ktx.billing.service.impl;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.YearMonth;
+import java.util.Locale;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import vn.ptit.ktx.billing.client.ContractGateway;
+import vn.ptit.ktx.billing.client.dto.ContractInfo;
+import vn.ptit.ktx.billing.config.BillingProperties;
+import vn.ptit.ktx.billing.dto.request.GenerateInvoiceRequest;
+import vn.ptit.ktx.billing.dto.response.InvoiceResponse;
+import vn.ptit.ktx.billing.entity.Invoice;
+import vn.ptit.ktx.billing.entity.InvoiceStatus;
+import vn.ptit.ktx.billing.entity.UtilityReading;
+import vn.ptit.ktx.billing.mapper.InvoiceMapper;
+import vn.ptit.ktx.billing.repository.InvoiceRepository;
+import vn.ptit.ktx.billing.repository.InvoiceSpecifications;
+import vn.ptit.ktx.billing.repository.UtilityReadingRepository;
+import vn.ptit.ktx.billing.service.InvoiceService;
+import vn.ptit.ktx.billing.strategy.FeeStrategyFactory;
+import vn.ptit.ktx.billing.strategy.FeeType;
+import vn.ptit.ktx.common.dto.PageResponse;
+import vn.ptit.ktx.common.exception.BusinessException;
+import vn.ptit.ktx.common.exception.ResourceNotFoundException;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class InvoiceServiceImpl implements InvoiceService {
+
+    private final InvoiceRepository invoiceRepository;
+    private final UtilityReadingRepository utilityReadingRepository;
+    private final ContractGateway contractGateway;
+    private final FeeStrategyFactory feeStrategyFactory;
+    private final InvoiceMapper invoiceMapper;
+    private final BillingProperties properties;
+
+    @Override
+    @Transactional
+    public InvoiceResponse generate(GenerateInvoiceRequest request) {
+        ContractInfo contract = contractGateway.getContract(request.getContractId());
+        if (!"ACTIVE".equals(contract.getStatus())) {
+            throw new BusinessException("Invoices can only be generated for active contracts", HttpStatus.CONFLICT);
+        }
+        if (invoiceRepository.existsByContractIdAndMonthAndYear(
+                contract.getId(), request.getMonth(), request.getYear())) {
+            throw new BusinessException("Invoice already exists for this contract and period", HttpStatus.CONFLICT);
+        }
+        UtilityReading reading = utilityReadingRepository
+                .findByRoomIdAndMonthAndYear(contract.getRoomId(), request.getMonth(), request.getYear())
+                .orElseThrow(() -> new BusinessException(
+                        "Utility reading for this room and period has not been recorded"));
+
+        BigDecimal roomFee = contract.getMonthlyFee();
+        BigDecimal electricityFee = feeStrategyFactory.getStrategy(FeeType.ELECTRICITY)
+                .calculate(reading.electricityUsage());
+        BigDecimal waterFee = feeStrategyFactory.getStrategy(FeeType.WATER).calculate(reading.waterUsage());
+        BigDecimal serviceFee = feeStrategyFactory.getStrategy(FeeType.SERVICE).calculate(BigDecimal.ONE);
+
+        Invoice invoice = new Invoice();
+        invoice.setInvoiceCode(generateCode(request.getMonth(), request.getYear()));
+        invoice.setContractId(contract.getId());
+        invoice.setRoomId(contract.getRoomId());
+        invoice.setStudentId(contract.getStudentId());
+        invoice.setMonth(request.getMonth());
+        invoice.setYear(request.getYear());
+        invoice.setRoomFee(roomFee);
+        invoice.setElectricityFee(electricityFee);
+        invoice.setWaterFee(waterFee);
+        invoice.setServiceFee(serviceFee);
+        invoice.setTotalAmount(roomFee.add(electricityFee).add(waterFee).add(serviceFee));
+        invoice.setStatus(InvoiceStatus.UNPAID);
+        invoice.setDueDate(YearMonth.of(request.getYear(), request.getMonth())
+                .atEndOfMonth()
+                .plusDays(properties.getDueDaysAfterMonthEnd()));
+        return invoiceMapper.toResponse(invoiceRepository.save(invoice));
+    }
+
+    @Override
+    public InvoiceResponse getById(Long id) {
+        return invoiceMapper.toResponse(findOrThrow(id));
+    }
+
+    @Override
+    public PageResponse<InvoiceResponse> list(
+            Long contractId, Long studentId, Long roomId, InvoiceStatus status, Integer month, Integer year,
+            Pageable pageable) {
+        return PageResponse.from(
+                invoiceRepository.findAll(
+                                InvoiceSpecifications.filter(contractId, studentId, roomId, status, month, year),
+                                pageable)
+                        .map(invoiceMapper::toResponse));
+    }
+
+    @Override
+    @Transactional
+    public InvoiceResponse pay(Long id) {
+        Invoice invoice = findOrThrow(id);
+        if (invoice.getStatus() == InvoiceStatus.PAID) {
+            throw new BusinessException("Invoice has already been paid", HttpStatus.CONFLICT);
+        }
+        invoice.setStatus(InvoiceStatus.PAID);
+        invoice.setPaidAt(LocalDateTime.now());
+        return invoiceMapper.toResponse(invoiceRepository.save(invoice));
+    }
+
+    @Override
+    @Transactional
+    public int markOverdueInvoices() {
+        return invoiceRepository.transitionOverdue(
+                InvoiceStatus.UNPAID, InvoiceStatus.OVERDUE, LocalDate.now(), LocalDateTime.now());
+    }
+
+    private String generateCode(int month, int year) {
+        String suffix = UUID.randomUUID().toString().substring(0, 6).toUpperCase(Locale.ROOT);
+        return String.format("INV%04d%02d-%s", year, month, suffix);
+    }
+
+    private Invoice findOrThrow(Long id) {
+        return invoiceRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Invoice", id));
+    }
+}

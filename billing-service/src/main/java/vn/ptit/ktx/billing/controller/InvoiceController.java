@@ -1,0 +1,59 @@
+package vn.ptit.ktx.billing.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import vn.ptit.ktx.billing.dto.request.GenerateInvoiceRequest;
+import vn.ptit.ktx.billing.dto.response.InvoiceResponse;
+import vn.ptit.ktx.billing.entity.InvoiceStatus;
+import vn.ptit.ktx.billing.service.InvoiceService;
+import vn.ptit.ktx.common.dto.ApiResponse;
+import vn.ptit.ktx.common.dto.PageResponse;
+
+@RestController
+@RequestMapping("/api/invoices")
+@RequiredArgsConstructor
+public class InvoiceController {
+
+    private final InvoiceService invoiceService;
+
+    @PostMapping("/generate")
+    public ResponseEntity<ApiResponse<InvoiceResponse>> generate(@Valid @RequestBody GenerateInvoiceRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created(invoiceService.generate(request)));
+    }
+
+    @GetMapping
+    public ApiResponse<PageResponse<InvoiceResponse>> list(
+            @RequestParam(required = false) Long contractId,
+            @RequestParam(required = false) Long studentId,
+            @RequestParam(required = false) Long roomId,
+            @RequestParam(required = false) InvoiceStatus status,
+            @RequestParam(required = false) Integer month,
+            @RequestParam(required = false) Integer year,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        PageRequest pageable = PageRequest.of(
+                Math.max(page, 0), Math.min(Math.max(size, 1), 100), Sort.by("id").descending());
+        return ApiResponse.ok(invoiceService.list(contractId, studentId, roomId, status, month, year, pageable));
+    }
+
+    @GetMapping("/{id}")
+    public ApiResponse<InvoiceResponse> getById(@PathVariable Long id) {
+        return ApiResponse.ok(invoiceService.getById(id));
+    }
+
+    @PostMapping("/{id}/pay")
+    public ApiResponse<InvoiceResponse> pay(@PathVariable Long id) {
+        return ApiResponse.ok("Invoice paid", invoiceService.pay(id));
+    }
+}

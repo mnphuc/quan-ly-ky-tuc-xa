@@ -1,0 +1,28 @@
+package vn.ptit.ktx.billing.dto.response;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class InvoiceResponse {
+
+    private Long id;
+    private String invoiceCode;
+    private Long contractId;
+    private Long roomId;
+    private Long studentId;
+    private Integer month;
+    private Integer year;
+    private BigDecimal roomFee;
+    private BigDecimal electricityFee;
+    private BigDecimal waterFee;
+    private BigDecimal serviceFee;
+    private BigDecimal totalAmount;
+    private String status;
+    private LocalDate dueDate;
+    private LocalDateTime paidAt;
+}

@@ -1,0 +1,28 @@
+package vn.ptit.ktx.room.service;
+
+import java.util.List;
+import org.springframework.data.domain.Pageable;
+import vn.ptit.ktx.common.dto.PageResponse;
+import vn.ptit.ktx.room.dto.request.RoomRequest;
+import vn.ptit.ktx.room.dto.response.RoomResponse;
+import vn.ptit.ktx.room.entity.GenderRestriction;
+import vn.ptit.ktx.room.entity.RoomStatus;
+
+public interface RoomService {
+
+    RoomResponse create(RoomRequest request);
+
+    RoomResponse update(Long id, RoomRequest request);
+
+    RoomResponse getById(Long id);
+
+    PageResponse<RoomResponse> list(Long buildingId, RoomStatus status, Pageable pageable);
+
+    List<RoomResponse> listAvailable(Long buildingId, GenderRestriction gender);
+
+    RoomResponse increaseOccupancy(Long id);
+
+    RoomResponse decreaseOccupancy(Long id);
+
+    void delete(Long id);
+}
