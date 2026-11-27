@@ -106,7 +106,9 @@ export interface Student {
   hometown: string | null
 }
 
-export type StudentRequest = Omit<Student, 'id'>
+export type StudentRequest = Omit<Student, 'id' | 'userId'> & {
+  userId?: number | null
+}
 
 export interface Building {
   id: number
@@ -149,7 +151,11 @@ export interface Contract {
   id: number
   contractCode: string
   studentId: number
+  studentCode?: string | null
+  studentName?: string | null
   roomId: number
+  roomNumber?: string | null
+  buildingName?: string | null
   startDate: string
   endDate: string
   monthlyFee: number
@@ -170,7 +176,11 @@ export interface Invoice {
   invoiceCode: string
   contractId: number
   roomId: number
+  roomNumber?: string | null
+  buildingName?: string | null
   studentId: number
+  studentCode?: string | null
+  studentName?: string | null
   month: number
   year: number
   roomFee: number

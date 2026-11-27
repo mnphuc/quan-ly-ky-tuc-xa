@@ -1,13 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { PageHeader } from '@/components/common/PageHeader'
 import { SelectInput } from '@/components/common/SelectInput'
 import { Button } from '@/components/ui/button'
 import { INVOICE_STATUS_LABELS, PAGE_SIZE } from '@/lib/constants'
+import { formatRoomName, formatStudentName } from '@/lib/format'
 import type { Contract, InvoiceStatus } from '@/types'
 import { useActiveContracts } from '../contracts/hooks'
-import { useAllRooms } from '../rooms/hooks'
-import { useAllStudents } from '../students/hooks'
 import { InvoiceGenerateDialog } from './InvoiceGenerateDialog'
 import { InvoiceTable } from './InvoiceTable'
 import { useInvoices } from './hooks'
@@ -32,24 +31,10 @@ export default function InvoicesPage() {
     page,
     size: PAGE_SIZE,
   })
-  const { data: students = [] } = useAllStudents()
-  const { data: rooms = [] } = useAllRooms()
   const { data: contracts = [] } = useActiveContracts()
 
-  const studentMap = useMemo(
-    () => new Map(students.map((student) => [student.id, student])),
-    [students],
-  )
-  const roomMap = useMemo(
-    () => new Map(rooms.map((room) => [room.id, room])),
-    [rooms],
-  )
-
-  const getContractLabel = (contract: Contract) => {
-    const student = studentMap.get(contract.studentId)
-    const room = roomMap.get(contract.roomId)
-    return `${contract.contractCode} - ${student?.fullName ?? `#${contract.studentId}`} - ${room ? `${room.buildingName} ${room.roomNumber}` : `#${contract.roomId}`}`
-  }
+  const getContractLabel = (contract: Contract) =>
+    `${contract.contractCode} - ${formatStudentName(contract)} - ${formatRoomName(contract)}`
 
   return (
     <>
@@ -79,13 +64,6 @@ export default function InvoicesPage() {
         page={page}
         onPageChange={setPage}
         showStudent
-        getStudentName={(invoice) =>
-          studentMap.get(invoice.studentId)?.fullName ?? `#${invoice.studentId}`
-        }
-        getRoomName={(invoice) => {
-          const room = roomMap.get(invoice.roomId)
-          return room ? `${room.buildingName} - ${room.roomNumber}` : `#${invoice.roomId}`
-        }}
       />
       <InvoiceGenerateDialog
         open={formOpen}

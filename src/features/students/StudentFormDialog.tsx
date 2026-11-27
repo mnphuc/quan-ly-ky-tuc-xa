@@ -106,7 +106,7 @@ function StudentForm({
   const onSubmit = handleSubmit((values) =>
     mutation.mutate({
       id: student?.id,
-      payload: { ...values, userId: student?.userId ?? null },
+      payload: values,
     }),
   )
 

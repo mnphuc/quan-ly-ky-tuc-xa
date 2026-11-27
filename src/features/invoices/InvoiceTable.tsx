@@ -4,7 +4,12 @@ import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DataTable, type Column } from '@/components/common/DataTable'
 import { RowActions } from '@/components/common/RowActions'
 import { StatusBadge } from '@/components/common/StatusBadge'
-import { formatCurrency, formatDate } from '@/lib/format'
+import {
+  formatCurrency,
+  formatDate,
+  formatRoomName,
+  formatStudentName,
+} from '@/lib/format'
 import type { Invoice, PageResponse } from '@/types'
 import { InvoiceDetailDialog } from './InvoiceDetailDialog'
 import { usePayInvoice } from './hooks'
@@ -15,8 +20,6 @@ interface InvoiceTableProps {
   page: number
   onPageChange: (page: number) => void
   showStudent?: boolean
-  getStudentName?: (invoice: Invoice) => string
-  getRoomName?: (invoice: Invoice) => string
 }
 
 export function InvoiceTable({
@@ -25,8 +28,6 @@ export function InvoiceTable({
   page,
   onPageChange,
   showStudent = false,
-  getStudentName,
-  getRoomName,
 }: InvoiceTableProps) {
   const [viewing, setViewing] = useState<Invoice | null>(null)
   const [paying, setPaying] = useState<Invoice | null>(null)
@@ -43,15 +44,14 @@ export function InvoiceTable({
           {
             key: 'student',
             header: 'Sinh viên',
-            cell: (row: Invoice) =>
-              getStudentName?.(row) ?? `#${row.studentId}`,
+            cell: (row: Invoice) => formatStudentName(row),
           },
         ]
       : []),
     {
       key: 'room',
       header: 'Phòng',
-      cell: (row) => getRoomName?.(row) ?? `#${row.roomId}`,
+      cell: (row) => formatRoomName(row),
     },
     {
       key: 'period',

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { CircleCheck, CircleX, Plus } from 'lucide-react'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DataTable, type Column } from '@/components/common/DataTable'
@@ -8,9 +8,14 @@ import { SelectInput } from '@/components/common/SelectInput'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { CONTRACT_STATUS_LABELS, PAGE_SIZE } from '@/lib/constants'
-import { formatCurrency, formatDate } from '@/lib/format'
+import {
+  formatCurrency,
+  formatDate,
+  formatRoomName,
+  formatStudentName,
+} from '@/lib/format'
 import type { Contract, ContractStatus } from '@/types'
-import { useAllRooms, useAvailableRooms } from '../rooms/hooks'
+import { useAvailableRooms } from '../rooms/hooks'
 import { useAllStudents } from '../students/hooks'
 import { ContractFormDialog } from './ContractFormDialog'
 import {
@@ -42,17 +47,7 @@ export default function ContractsPage() {
     size: PAGE_SIZE,
   })
   const { data: students = [] } = useAllStudents()
-  const { data: allRooms = [] } = useAllRooms()
   const { data: availableRooms = [] } = useAvailableRooms()
-
-  const studentMap = useMemo(
-    () => new Map(students.map((student) => [student.id, student])),
-    [students],
-  )
-  const roomMap = useMemo(
-    () => new Map(allRooms.map((room) => [room.id, room])),
-    [allRooms],
-  )
 
   const approveMutation = useApproveContract(() => setApproving(null))
   const terminateMutation = useTerminateContract(() => setTerminating(null))
@@ -66,15 +61,12 @@ export default function ContractsPage() {
     {
       key: 'student',
       header: 'Sinh viên',
-      cell: (row) => studentMap.get(row.studentId)?.fullName ?? `#${row.studentId}`,
+      cell: (row) => formatStudentName(row),
     },
     {
       key: 'room',
       header: 'Phòng',
-      cell: (row) => {
-        const room = roomMap.get(row.roomId)
-        return room ? `${room.buildingName} - ${room.roomNumber}` : `#${row.roomId}`
-      },
+      cell: (row) => formatRoomName(row),
     },
     {
       key: 'period',

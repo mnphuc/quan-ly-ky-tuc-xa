@@ -12,7 +12,6 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { MAX_PAGE_SIZE } from '@/lib/constants'
 import { formatCurrency, formatDate } from '@/lib/format'
-import { useAllRooms } from '../rooms/hooks'
 import { useMyStudent } from '../students/hooks'
 import { useContracts } from './hooks'
 
@@ -23,7 +22,6 @@ export default function MyContractPage() {
     { studentId, page: 0, size: MAX_PAGE_SIZE },
     studentId !== undefined,
   )
-  const { data: rooms = [] } = useAllRooms(studentId !== undefined)
   const data = contractsQuery.data
   const isLoading = student.isLoading || contractsQuery.isLoading
 
@@ -47,43 +45,40 @@ export default function MyContractPage() {
         </Card>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
-          {contracts.map((contract) => {
-            const room = rooms.find((item) => item.id === contract.roomId)
-            return (
-              <Card key={contract.id}>
-                <CardHeader>
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="space-y-1">
-                      <CardTitle>{contract.contractCode}</CardTitle>
-                      <CardDescription>
-                        {room
-                          ? `${room.buildingName} - Phòng ${room.roomNumber}`
-                          : `Phòng #${contract.roomId}`}
-                      </CardDescription>
-                    </div>
-                    <StatusBadge type="contract" status={contract.status} />
+          {contracts.map((contract) => (
+            <Card key={contract.id}>
+              <CardHeader>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="space-y-1">
+                    <CardTitle>{contract.contractCode}</CardTitle>
+                    <CardDescription>
+                      {contract.roomNumber
+                        ? `${contract.buildingName ? `${contract.buildingName} - ` : ''}Phòng ${contract.roomNumber}`
+                        : `Phòng #${contract.roomId}`}
+                    </CardDescription>
                   </div>
-                </CardHeader>
-                <CardContent className="space-y-3 text-sm">
-                  <div className="flex items-center gap-2">
-                    <CalendarRange className="size-4 text-muted-foreground" />
-                    <span>
-                      {formatDate(contract.startDate)} -{' '}
-                      {formatDate(contract.endDate)}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Wallet className="size-4 text-muted-foreground" />
-                    <span>Phí hàng tháng: {formatCurrency(contract.monthlyFee)}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <DoorOpen className="size-4 text-muted-foreground" />
-                    <span>Đặt cọc: {formatCurrency(contract.deposit)}</span>
-                  </div>
-                </CardContent>
-              </Card>
-            )
-          })}
+                  <StatusBadge type="contract" status={contract.status} />
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3 text-sm">
+                <div className="flex items-center gap-2">
+                  <CalendarRange className="size-4 text-muted-foreground" />
+                  <span>
+                    {formatDate(contract.startDate)} -{' '}
+                    {formatDate(contract.endDate)}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Wallet className="size-4 text-muted-foreground" />
+                  <span>Phí hàng tháng: {formatCurrency(contract.monthlyFee)}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <DoorOpen className="size-4 text-muted-foreground" />
+                  <span>Đặt cọc: {formatCurrency(contract.deposit)}</span>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
         </div>
       )}
     </>
