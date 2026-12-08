@@ -38,12 +38,12 @@ export default function LoginPage() {
     defaultValues: { username: '', password: '' },
   })
 
-  if (isAuthenticated) {
-    return <Navigate to="/" replace />
-  }
-
   const redirectTo =
     (location.state as { from?: string } | null)?.from ?? '/'
+
+  if (isAuthenticated) {
+    return <Navigate to={redirectTo} replace />
+  }
 
   const onSubmit = handleSubmit(async (values) => {
     try {
