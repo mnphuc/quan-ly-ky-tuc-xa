@@ -196,6 +196,7 @@ export interface Invoice {
   electricityFee: number
   waterFee: number
   serviceFee: number
+  sharedBy?: number | null
   totalAmount: number
   status: InvoiceStatus
   dueDate: string

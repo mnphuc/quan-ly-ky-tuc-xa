@@ -19,6 +19,13 @@ import { formatCurrency } from '@/lib/format'
 import type { Room } from '@/types'
 import { useCreateContract } from './hooks'
 
+function todayIso() {
+  const now = new Date()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${now.getFullYear()}-${month}-${day}`
+}
+
 const schema = z
   .object({
     studentId: z.string().min(1, 'Vui lòng chọn sinh viên'),
@@ -32,6 +39,10 @@ const schema = z
   .refine((values) => !values.startDate || !values.endDate || values.endDate > values.startDate, {
     path: ['endDate'],
     message: 'Ngày kết thúc phải sau ngày bắt đầu',
+  })
+  .refine((values) => !values.endDate || values.endDate > todayIso(), {
+    path: ['endDate'],
+    message: 'Ngày kết thúc phải sau ngày hôm nay',
   })
 
 type FormValues = z.infer<typeof schema>

@@ -48,6 +48,12 @@ export function InvoiceDetailDialog({
               <Row label="Tiền phòng" value={formatCurrency(invoice.roomFee)} />
               <Row label="Tiền điện" value={formatCurrency(invoice.electricityFee)} />
               <Row label="Tiền nước" value={formatCurrency(invoice.waterFee)} />
+              {(invoice.sharedBy ?? 1) > 1 && (
+                <Row
+                  label="Điện nước chia đều cho"
+                  value={`${invoice.sharedBy} người cùng phòng`}
+                />
+              )}
               <Row label="Phí dịch vụ" value={formatCurrency(invoice.serviceFee)} />
               <Separator />
               <div className="flex items-center justify-between">

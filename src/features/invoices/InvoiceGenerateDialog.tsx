@@ -1,4 +1,5 @@
-import { Controller, useForm } from 'react-hook-form'
+import { useEffect } from 'react'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { FormField } from '@/components/common/FormField'
@@ -15,12 +16,21 @@ import {
 import { FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import type { Contract } from '@/types'
-import { useGenerateInvoice } from './hooks'
+import { useGenerateInvoice, useRoomReadings } from './hooks'
 
 const meterField = (label: string) =>
   z
     .number({ error: `Vui lòng nhập ${label}` })
     .min(0, `${label} không hợp lệ`)
+
+const BILLABLE_STATUSES = new Set(['ACTIVE', 'EXPIRED'])
+
+const READING_FIELDS = [
+  'electricityOld',
+  'electricityNew',
+  'waterOld',
+  'waterNew',
+] as const
 
 const schema = z
   .object({
@@ -78,11 +88,48 @@ function InvoiceGenerateForm({
     register,
     control,
     handleSubmit,
+    setValue,
+    getFieldState,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: getDefaultValues(),
   })
+
+  const [selectedContractId, month, year] = useWatch({
+    control,
+    name: ['contractId', 'month', 'year'],
+  })
+  const roomId = contracts.find(
+    (item) => item.id === Number(selectedContractId),
+  )?.roomId
+  const readings = useRoomReadings(roomId)
+  const periodReading = readings.data?.find(
+    (item) => item.month === month && item.year === year,
+  )
+  const previousReading = readings.data?.find(
+    (item) => item.year < year || (item.year === year && item.month < month),
+  )
+
+  useEffect(() => {
+    if (!readings.data) return
+    const prefill = periodReading
+      ? periodReading
+      : previousReading
+        ? {
+            electricityOld: previousReading.electricityNew,
+            electricityNew: previousReading.electricityNew,
+            waterOld: previousReading.waterNew,
+            waterNew: previousReading.waterNew,
+          }
+        : null
+    if (!prefill) return
+    for (const field of READING_FIELDS) {
+      if (!getFieldState(field).isDirty) {
+        setValue(field, Number(prefill[field]))
+      }
+    }
+  }, [readings.data, periodReading, previousReading, getFieldState, setValue])
 
   const onSubmit = handleSubmit((values) => {
     const contractId = Number(values.contractId)
@@ -118,7 +165,7 @@ function InvoiceGenerateForm({
                   value={field.value}
                   onChange={field.onChange}
                   options={contractOptions}
-                  placeholder="Chọn hợp đồng đang hiệu lực"
+                  placeholder="Chọn hợp đồng đang hiệu lực hoặc đã hết hạn"
                 />
               )}
             />
@@ -193,6 +240,12 @@ function InvoiceGenerateForm({
           />
         </FormField>
       </FieldGroup>
+      {periodReading && (
+        <p className="text-sm text-muted-foreground">
+          Phòng đã có chỉ số điện nước kỳ {month}/{year}. Tiền điện nước được chia
+          đều cho các sinh viên ở trong phòng trong kỳ này.
+        </p>
+      )}
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose}>
           Hủy
@@ -218,8 +271,8 @@ export function InvoiceGenerateDialog({
   contracts,
   getContractLabel,
 }: InvoiceGenerateDialogProps) {
-  const activeContracts = contracts.filter(
-    (contract) => contract.status === 'ACTIVE',
+  const activeContracts = contracts.filter((contract) =>
+    BILLABLE_STATUSES.has(contract.status),
   )
   const contractOptions = activeContracts.map((contract) => ({
       value: String(contract.id),
@@ -233,6 +286,7 @@ export function InvoiceGenerateDialog({
           <DialogTitle>Tạo hóa đơn</DialogTitle>
           <DialogDescription>
             Nhập chỉ số điện nước của phòng để hệ thống lưu chỉ số và tính tiền hàng tháng.
+            Tiền điện nước của phòng được chia đều cho số sinh viên ở trong kỳ.
           </DialogDescription>
         </DialogHeader>
         <InvoiceGenerateForm

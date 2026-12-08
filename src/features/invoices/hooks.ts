@@ -39,6 +39,14 @@ export function useAllInvoices(enabled = true) {
   })
 }
 
+export function useRoomReadings(roomId: number | undefined) {
+  return useQuery({
+    queryKey: ['utility-readings', roomId],
+    queryFn: () => utilityReadingsApi.listByRoom(roomId as number),
+    enabled: roomId !== undefined,
+  })
+}
+
 export function useGenerateInvoice(onDone: () => void) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -54,6 +62,7 @@ export function useGenerateInvoice(onDone: () => void) {
     onSuccess: () => {
       toast.success('Tạo hóa đơn thành công')
       queryClient.invalidateQueries({ queryKey: ['invoices'] })
+      queryClient.invalidateQueries({ queryKey: ['utility-readings'] })
       onDone()
     },
     onError: (error) => toast.error(getErrorMessage(error)),
