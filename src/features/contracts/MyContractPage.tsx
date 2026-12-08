@@ -1,7 +1,8 @@
-import { CalendarRange, DoorOpen, Wallet } from 'lucide-react'
+import { CalendarRange, DoorOpen, FileDown, Wallet } from 'lucide-react'
 import { PageHeader } from '@/components/common/PageHeader'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { StudentProfileNotice } from '@/components/common/StudentProfileNotice'
+import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
@@ -13,7 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { MAX_PAGE_SIZE } from '@/lib/constants'
 import { formatCurrency, formatDate } from '@/lib/format'
 import { useMyStudent } from '../students/hooks'
-import { useContracts } from './hooks'
+import { useContracts, useDownloadSignedContract } from './hooks'
 
 export default function MyContractPage() {
   const student = useMyStudent()
@@ -23,6 +24,7 @@ export default function MyContractPage() {
     studentId !== undefined,
   )
   const data = contractsQuery.data
+  const downloadSigned = useDownloadSignedContract()
   const isLoading = student.isLoading || contractsQuery.isLoading
 
   const contracts = data?.content ?? []
@@ -76,6 +78,17 @@ export default function MyContractPage() {
                   <DoorOpen className="size-4 text-muted-foreground" />
                   <span>Đặt cọc: {formatCurrency(contract.deposit)}</span>
                 </div>
+                {contract.signedFileName && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={downloadSigned.isPending}
+                    onClick={() => downloadSigned.mutate(contract)}
+                  >
+                    <FileDown />
+                    Tải bản hợp đồng đã ký
+                  </Button>
+                )}
               </CardContent>
             </Card>
           ))}
