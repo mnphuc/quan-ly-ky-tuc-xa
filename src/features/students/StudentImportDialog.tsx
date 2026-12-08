@@ -124,7 +124,8 @@ export function StudentImportDialog({
           <DialogTitle>Nhập sinh viên từ Excel</DialogTitle>
           <DialogDescription>
             Tải file mẫu, điền danh sách sinh viên rồi chọn file để nhập. Các dòng
-            lỗi sẽ được bỏ qua, các dòng hợp lệ vẫn được nhập.
+            lỗi sẽ được bỏ qua, các dòng hợp lệ vẫn được nhập. Mỗi sinh viên được tạo
+            tài khoản (tên đăng nhập là mã SV) và nhận mật khẩu qua email.
           </DialogDescription>
         </DialogHeader>
 

@@ -24,7 +24,9 @@ export function useSaveStudent(onDone: () => void) {
       id ? studentsApi.update(id, payload) : studentsApi.create(payload),
     onSuccess: (_, variables) => {
       toast.success(
-        variables.id ? 'Cập nhật sinh viên thành công' : 'Thêm sinh viên thành công',
+        variables.id
+          ? 'Cập nhật sinh viên thành công'
+          : 'Thêm sinh viên thành công, mật khẩu đã được gửi tới email sinh viên',
       )
       queryClient.invalidateQueries({ queryKey: ['students'] })
       onDone()
