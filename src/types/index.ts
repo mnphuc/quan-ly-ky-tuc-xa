@@ -164,6 +164,7 @@ export interface Contract {
   buildingName?: string | null
   startDate: string
   endDate: string
+  actualEndDate?: string | null
   monthlyFee: number
   deposit: number
   status: ContractStatus
@@ -197,6 +198,8 @@ export interface Invoice {
   waterFee: number
   serviceFee: number
   sharedBy?: number | null
+  daysStayed?: number | null
+  periodDays?: number | null
   totalAmount: number
   status: InvoiceStatus
   dueDate: string

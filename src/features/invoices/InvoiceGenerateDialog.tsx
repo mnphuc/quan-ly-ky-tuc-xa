@@ -25,6 +25,10 @@ const meterField = (label: string) =>
 
 const BILLABLE_STATUSES = new Set(['ACTIVE', 'EXPIRED'])
 
+const isBillable = (contract: Contract) =>
+  BILLABLE_STATUSES.has(contract.status) ||
+  (contract.status === 'TERMINATED' && !!contract.actualEndDate)
+
 const READING_FIELDS = [
   'electricityOld',
   'electricityNew',
@@ -243,7 +247,7 @@ function InvoiceGenerateForm({
       {periodReading && (
         <p className="text-sm text-muted-foreground">
           Phòng đã có chỉ số điện nước kỳ {month}/{year}. Tiền điện nước được chia
-          đều cho các sinh viên ở trong phòng trong kỳ này.
+          cho các sinh viên ở trong phòng theo số ngày ở trong kỳ này.
         </p>
       )}
       <DialogFooter>
@@ -271,9 +275,7 @@ export function InvoiceGenerateDialog({
   contracts,
   getContractLabel,
 }: InvoiceGenerateDialogProps) {
-  const activeContracts = contracts.filter((contract) =>
-    BILLABLE_STATUSES.has(contract.status),
-  )
+  const activeContracts = contracts.filter(isBillable)
   const contractOptions = activeContracts.map((contract) => ({
       value: String(contract.id),
       label: getContractLabel(contract),
@@ -286,7 +288,8 @@ export function InvoiceGenerateDialog({
           <DialogTitle>Tạo hóa đơn</DialogTitle>
           <DialogDescription>
             Nhập chỉ số điện nước của phòng để hệ thống lưu chỉ số và tính tiền hàng tháng.
-            Tiền điện nước của phòng được chia đều cho số sinh viên ở trong kỳ.
+            Tiền điện được tính bậc thang theo định mức 4 người một hộ, rồi chia cho
+            các sinh viên theo số ngày ở trong kỳ.
           </DialogDescription>
         </DialogHeader>
         <InvoiceGenerateForm
