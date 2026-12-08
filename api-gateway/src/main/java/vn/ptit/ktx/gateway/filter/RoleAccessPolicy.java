@@ -16,7 +16,9 @@ public class RoleAccessPolicy {
 
     private static final PathPatternParser PARSER = new PathPatternParser();
 
-    private static final List<Rule> INTERNAL_ONLY = List.of(rule(HttpMethod.PUT, "/api/rooms/*/occupancy/**"));
+    private static final List<Rule> INTERNAL_ONLY = List.of(
+            rule(HttpMethod.PUT, "/api/rooms/*/occupancy/**"),
+            rule(HttpMethod.POST, "/api/auth/internal/**"));
 
     private static final List<Rule> STUDENT_ALLOWED = List.of(
             rule(HttpMethod.GET, "/api/auth/me"),

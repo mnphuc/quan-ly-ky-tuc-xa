@@ -10,6 +10,9 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.ptit.ktx.common.dto.PageResponse;
 import vn.ptit.ktx.common.exception.BusinessException;
 import vn.ptit.ktx.common.exception.ResourceNotFoundException;
+import vn.ptit.ktx.student.client.AuthGateway;
+import vn.ptit.ktx.student.client.dto.StudentAccountRequest;
+import vn.ptit.ktx.student.client.dto.StudentAccountResult;
 import vn.ptit.ktx.student.dto.request.StudentRequest;
 import vn.ptit.ktx.student.dto.response.StudentResponse;
 import vn.ptit.ktx.student.entity.Student;
@@ -27,6 +30,7 @@ public class StudentServiceImpl implements StudentService {
 
     private final StudentRepository studentRepository;
     private final StudentMapper studentMapper;
+    private final AuthGateway authGateway;
 
     @Override
     @Transactional
@@ -37,7 +41,19 @@ public class StudentServiceImpl implements StudentService {
         if (request.getUserId() != null && studentRepository.existsByUserId(request.getUserId())) {
             throw new BusinessException("User already has a student profile", HttpStatus.CONFLICT);
         }
-        Student student = studentRepository.save(studentMapper.toEntity(request));
+        boolean needsAccount = request.getUserId() == null;
+        if (needsAccount && (request.getEmail() == null || request.getEmail().isBlank())) {
+            throw new BusinessException("Email is required to create the student account");
+        }
+        Student student = studentRepository.saveAndFlush(studentMapper.toEntity(request));
+        if (needsAccount) {
+            StudentAccountResult account = authGateway.createAccount(new StudentAccountRequest(
+                    student.getStudentCode(), student.getFullName(), student.getEmail().trim()));
+            if (account.error() != null) {
+                throw new BusinessException(account.error(), HttpStatus.CONFLICT);
+            }
+            student.setUserId(account.userId());
+        }
         return studentMapper.toResponse(student);
     }
 

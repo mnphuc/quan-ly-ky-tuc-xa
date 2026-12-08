@@ -41,6 +41,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import vn.ptit.ktx.common.exception.BusinessException;
+import vn.ptit.ktx.student.client.AuthGateway;
+import vn.ptit.ktx.student.client.dto.StudentAccountRequest;
+import vn.ptit.ktx.student.client.dto.StudentAccountResult;
 import vn.ptit.ktx.student.dto.request.StudentRequest;
 import vn.ptit.ktx.student.dto.response.StudentImportResult;
 import vn.ptit.ktx.student.entity.Gender;
@@ -93,6 +96,7 @@ public class StudentImportServiceImpl implements StudentImportService {
 
     private final StudentRepository studentRepository;
     private final StudentMapper studentMapper;
+    private final AuthGateway authGateway;
 
     @Override
     @Transactional
@@ -121,6 +125,7 @@ public class StudentImportServiceImpl implements StudentImportService {
             Map<Column, Integer> columns = mapHeader(sheet.getRow(headerIndex), formatter, evaluator);
 
             Map<String, Integer> codesInFile = new HashMap<>();
+            Map<String, Integer> emailsInFile = new HashMap<>();
             for (int i = headerIndex + 1; i <= sheet.getLastRowNum(); i++) {
                 Row row = sheet.getRow(i);
                 if (isBlankRow(row, formatter, evaluator)) {
@@ -138,6 +143,13 @@ public class StudentImportServiceImpl implements StudentImportService {
                     Integer firstRow = codesInFile.putIfAbsent(code, rowNumber);
                     if (firstRow != null) {
                         messages.add("Mã SV trùng với dòng " + firstRow + " trong file");
+                    }
+                }
+                String email = request.getEmail();
+                if (email != null) {
+                    Integer firstRow = emailsInFile.putIfAbsent(email.toLowerCase(Locale.ROOT), rowNumber);
+                    if (firstRow != null) {
+                        messages.add("Email trùng với dòng " + firstRow + " trong file");
                     }
                 }
                 if (messages.isEmpty()) {
@@ -159,21 +171,40 @@ public class StudentImportServiceImpl implements StudentImportService {
                 : studentRepository.findExistingStudentCodes(
                         parsedRows.stream().map(p -> p.request().getStudentCode()).toList());
 
+        List<ParsedRow> acceptedRows = new ArrayList<>();
         List<Student> students = new ArrayList<>();
         for (ParsedRow parsed : parsedRows) {
             String code = parsed.request().getStudentCode();
             if (existingCodes.contains(code)) {
                 errors.add(new StudentImportResult.RowError(parsed.rowNumber(), code, "Mã SV đã tồn tại trong hệ thống"));
             } else {
+                acceptedRows.add(parsed);
                 students.add(studentMapper.toEntity(parsed.request()));
             }
         }
-        studentRepository.saveAll(students);
+        studentRepository.saveAllAndFlush(students);
+
+        List<StudentAccountResult> accounts = authGateway.createAccounts(students.stream()
+                .map(s -> new StudentAccountRequest(s.getStudentCode(), s.getFullName(), s.getEmail()))
+                .toList());
+        List<Student> failedStudents = new ArrayList<>();
+        for (int i = 0; i < students.size(); i++) {
+            Student student = students.get(i);
+            StudentAccountResult account = accounts.get(i);
+            if (account.error() == null) {
+                student.setUserId(account.userId());
+            } else {
+                failedStudents.add(student);
+                errors.add(new StudentImportResult.RowError(
+                        acceptedRows.get(i).rowNumber(), student.getStudentCode(), account.error()));
+            }
+        }
+        studentRepository.deleteAll(failedStudents);
 
         errors.sort(Comparator.comparingInt(StudentImportResult.RowError::row));
         return StudentImportResult.builder()
                 .totalRows(totalRows)
-                .successCount(students.size())
+                .successCount(students.size() - failedStudents.size())
                 .failedCount(errors.size())
                 .errors(errors)
                 .build();
@@ -220,9 +251,10 @@ public class StudentImportServiceImpl implements StudentImportService {
             String[] lines = {
                 "Hướng dẫn nhập danh sách sinh viên",
                 "- Nhập dữ liệu ở sheet \"Sinh viên\", mỗi dòng là một sinh viên, giữ nguyên dòng tiêu đề.",
-                "- Bắt buộc: Mã SV (tối đa 30 ký tự), Họ và tên (tối đa 100 ký tự), Giới tính (Nam / Nữ / Khác).",
+                "- Bắt buộc: Mã SV (tối đa 30 ký tự), Họ và tên (tối đa 100 ký tự), Giới tính (Nam / Nữ / Khác), Email.",
+                "- Mỗi sinh viên được tạo tài khoản đăng nhập (tên đăng nhập là Mã SV), mật khẩu được gửi về Email.",
                 "- Ngày sinh: định dạng dd/MM/yyyy, phải nhỏ hơn ngày hiện tại.",
-                "- Email phải đúng định dạng; Số điện thoại tối đa 20 ký tự.",
+                "- Email phải đúng định dạng, không trùng trong file và chưa được dùng cho tài khoản khác; Số điện thoại tối đa 20 ký tự.",
                 "- Mã SV không được trùng trong file và không được trùng với sinh viên đã có.",
                 "- Tối đa " + MAX_ROWS + " dòng mỗi lần nhập. Dòng lỗi sẽ được bỏ qua, các dòng hợp lệ vẫn được nhập."
             };
@@ -252,9 +284,10 @@ public class StudentImportServiceImpl implements StudentImportService {
         }
         if (!columns.containsKey(Column.STUDENT_CODE)
                 || !columns.containsKey(Column.FULL_NAME)
-                || !columns.containsKey(Column.GENDER)) {
+                || !columns.containsKey(Column.GENDER)
+                || !columns.containsKey(Column.EMAIL)) {
             throw new BusinessException(
-                    "File không đúng mẫu: dòng đầu tiên phải có các cột Mã SV, Họ và tên, Giới tính");
+                    "File không đúng mẫu: dòng đầu tiên phải có các cột Mã SV, Họ và tên, Giới tính, Email");
         }
         return columns;
     }
@@ -316,7 +349,9 @@ public class StudentImportServiceImpl implements StudentImportService {
         request.setPhone(phone);
 
         String email = text(row, columns.get(Column.EMAIL), formatter, evaluator);
-        if (email != null) {
+        if (email == null) {
+            messages.add("Thiếu Email");
+        } else {
             if (!EMAIL_PATTERN.matcher(email).matches()) {
                 messages.add("Email không hợp lệ");
             } else if (email.length() > 100) {
