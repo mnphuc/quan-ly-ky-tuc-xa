@@ -25,6 +25,7 @@ public class RoleAccessPolicy {
             rule(HttpMethod.GET, "/api/rooms/**"),
             rule(HttpMethod.GET, "/api/contracts"),
             rule(HttpMethod.GET, "/api/contracts/*"),
+            rule(HttpMethod.GET, "/api/contracts/*/signed-document"),
             rule(HttpMethod.GET, "/api/invoices"),
             rule(HttpMethod.GET, "/api/invoices/*"),
             rule(HttpMethod.POST, "/api/invoices/*/pay"),

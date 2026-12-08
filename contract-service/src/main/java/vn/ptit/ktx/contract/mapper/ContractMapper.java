@@ -18,6 +18,9 @@ public class ContractMapper {
                 .monthlyFee(contract.getMonthlyFee())
                 .deposit(contract.getDeposit())
                 .status(contract.getStatus().name())
+                .signedFileName(contract.getSignedFileName())
+                .signedFileSize(contract.getSignedFileSize())
+                .signedUploadedAt(contract.getSignedUploadedAt())
                 .build();
     }
 }

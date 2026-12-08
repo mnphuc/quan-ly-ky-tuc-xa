@@ -2,6 +2,7 @@ package vn.ptit.ktx.contract.dto.response;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import lombok.Builder;
 import lombok.Data;
 
@@ -22,4 +23,7 @@ public class ContractResponse {
     private BigDecimal monthlyFee;
     private BigDecimal deposit;
     private String status;
+    private String signedFileName;
+    private Long signedFileSize;
+    private LocalDateTime signedUploadedAt;
 }
