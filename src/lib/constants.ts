@@ -15,7 +15,7 @@ export const PAGE_SIZE = 10
 
 export const MAX_PAGE_SIZE = 100
 
-export const STAFF_ROLES: Role[] = ['ADMIN', 'MANAGER']
+export const ALLOWED_ROLES: Role[] = ['ADMIN', 'MANAGER']
 
 export const ROLE_LABELS: Record<Role, string> = {
   ADMIN: 'Quản trị viên',

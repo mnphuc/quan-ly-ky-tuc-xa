@@ -78,20 +78,6 @@ export interface LoginRequest {
   password: string
 }
 
-export interface RegisterRequest {
-  username: string
-  password: string
-  fullName: string
-  email: string
-  studentCode: string
-  gender: Gender
-  dateOfBirth?: string
-  phone?: string
-  faculty?: string
-  className?: string
-  hometown?: string
-}
-
 export interface AuthResponse {
   accessToken: string
   tokenType: string

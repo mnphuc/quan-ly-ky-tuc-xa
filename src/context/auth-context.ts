@@ -6,7 +6,6 @@ export interface AuthContextValue {
   token: string | null
   role: Role | null
   isAuthenticated: boolean
-  isStaff: boolean
   login: (payload: LoginRequest) => Promise<User>
   logout: () => void
 }

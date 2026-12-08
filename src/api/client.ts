@@ -35,10 +35,6 @@ export async function unwrap<T>(request: Promise<{ data: ApiResponse<T> }>) {
   return response.data.data
 }
 
-export function isNotFoundError(error: unknown) {
-  return axios.isAxiosError(error) && error.response?.status === 404
-}
-
 export function getErrorMessage(error: unknown, fallback = 'Đã có lỗi xảy ra') {
   if (axios.isAxiosError<Partial<ApiResponse<unknown>>>(error)) {
     const data = error.response?.data

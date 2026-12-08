@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { authApi } from '@/api/auth'
-import { STAFF_ROLES, TOKEN_KEY, USER_KEY } from '@/lib/constants'
+import { ALLOWED_ROLES, TOKEN_KEY, USER_KEY } from '@/lib/constants'
 import type { LoginRequest, User } from '@/types'
 import { AuthContext, type AuthContextValue } from './auth-context'
 
 function readStoredUser(): User | null {
   try {
     const raw = localStorage.getItem(USER_KEY)
-    return raw ? (JSON.parse(raw) as User) : null
+    const user = raw ? (JSON.parse(raw) as User) : null
+    return user && ALLOWED_ROLES.includes(user.role) ? user : null
   } catch {
     return null
   }
@@ -16,16 +17,23 @@ function readStoredUser(): User | null {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
-  const [token, setToken] = useState<string | null>(() =>
-    localStorage.getItem(TOKEN_KEY),
-  )
   const [user, setUser] = useState<User | null>(readStoredUser)
+  const [token, setToken] = useState<string | null>(() =>
+    readStoredUser() ? localStorage.getItem(TOKEN_KEY) : null,
+  )
 
   useEffect(() => {
     if (!token) return
     authApi
       .me()
       .then((freshUser) => {
+        if (!ALLOWED_ROLES.includes(freshUser.role)) {
+          localStorage.removeItem(TOKEN_KEY)
+          localStorage.removeItem(USER_KEY)
+          setToken(null)
+          setUser(null)
+          return
+        }
         localStorage.setItem(USER_KEY, JSON.stringify(freshUser))
         setUser(freshUser)
       })
@@ -34,6 +42,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (payload: LoginRequest) => {
     const result = await authApi.login(payload)
+    if (!ALLOWED_ROLES.includes(result.user.role)) {
+      throw new Error('Tài khoản không có quyền truy cập trang quản lý')
+    }
     localStorage.setItem(TOKEN_KEY, result.accessToken)
     localStorage.setItem(USER_KEY, JSON.stringify(result.user))
     setToken(result.accessToken)
@@ -55,7 +66,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       token,
       role: user?.role ?? null,
       isAuthenticated: Boolean(token && user),
-      isStaff: user ? STAFF_ROLES.includes(user.role) : false,
       login,
       logout,
     }),

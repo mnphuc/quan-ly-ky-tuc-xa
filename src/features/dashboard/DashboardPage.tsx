@@ -9,7 +9,6 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { PageHeader } from '@/components/common/PageHeader'
-import { StudentProfileNotice } from '@/components/common/StudentProfileNotice'
 import {
   Card,
   CardContent,
@@ -25,7 +24,7 @@ import { useBuildings } from '../buildings/hooks'
 import { useContracts } from '../contracts/hooks'
 import { useInvoices } from '../invoices/hooks'
 import { useRooms } from '../rooms/hooks'
-import { useMyStudent, useStudents } from '../students/hooks'
+import { useStudents } from '../students/hooks'
 
 interface StatCardProps {
   title: string
@@ -128,55 +127,8 @@ function StaffDashboard() {
   )
 }
 
-function StudentDashboard() {
-  const student = useMyStudent()
-  const studentId = student.data?.id
-  const enabled = studentId !== undefined
-  const contracts = useContracts(
-    { studentId, status: 'ACTIVE', page: 0, size: 1 },
-    enabled,
-  )
-  const invoices = useInvoices(
-    { studentId, page: 0, size: MAX_PAGE_SIZE },
-    enabled,
-  )
-
-  if (student.isError) {
-    return <StudentProfileNotice error={student.error} />
-  }
-
-  const activeContract = contracts.data?.content[0]
-  const unpaid = (invoices.data?.content ?? []).filter(
-    (invoice) => invoice.status !== 'PAID',
-  )
-  const loading = student.isLoading
-
-  return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      <StatCard
-        title="Hợp đồng hiện tại"
-        value={activeContract ? activeContract.contractCode : 'Chưa có'}
-        hint={
-          activeContract
-            ? `Phí hàng tháng ${formatCurrency(activeContract.monthlyFee)}`
-            : 'Bạn chưa có hợp đồng đang hiệu lực'
-        }
-        icon={FileText}
-        loading={loading || contracts.isLoading}
-      />
-      <StatCard
-        title="Hóa đơn cần thanh toán"
-        value={unpaid.length}
-        hint={`${formatCurrency(unpaid.reduce((sum, invoice) => sum + invoice.totalAmount, 0))} chưa thanh toán`}
-        icon={Receipt}
-        loading={loading || invoices.isLoading}
-      />
-    </div>
-  )
-}
-
 export default function DashboardPage() {
-  const { user, isStaff } = useAuth()
+  const { user } = useAuth()
 
   return (
     <>
@@ -184,7 +136,7 @@ export default function DashboardPage() {
         title="Tổng quan"
         description={`Xin chào ${user?.fullName ?? ''}, chào mừng bạn đến với hệ thống quản lý ký túc xá`}
       />
-      {isStaff ? <StaffDashboard /> : <StudentDashboard />}
+      <StaffDashboard />
     </>
   )
 }

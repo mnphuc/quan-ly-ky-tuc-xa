@@ -5,7 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { getErrorMessage, isNotFoundError } from '@/api/client'
+import { getErrorMessage } from '@/api/client'
 import { studentsApi } from '@/api/students'
 import type { StudentListParams, StudentRequest } from '@/types'
 
@@ -14,15 +14,6 @@ export function useStudents(params: StudentListParams) {
     queryKey: ['students', params],
     queryFn: () => studentsApi.list(params),
     placeholderData: keepPreviousData,
-  })
-}
-
-export function useMyStudent(enabled = true) {
-  return useQuery({
-    queryKey: ['students', 'me'],
-    queryFn: () => studentsApi.me(),
-    retry: (failureCount, error) => !isNotFoundError(error) && failureCount < 2,
-    enabled,
   })
 }
 

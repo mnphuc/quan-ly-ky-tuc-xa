@@ -9,7 +9,6 @@ import type {
 export const studentsApi = {
   list: (params?: StudentListParams) =>
     unwrap<PageResponse<Student>>(apiClient.get('/students', { params })),
-  me: () => unwrap<Student>(apiClient.get('/students/me')),
   get: (id: number) => unwrap<Student>(apiClient.get(`/students/${id}`)),
   create: (payload: StudentRequest) =>
     unwrap<Student>(apiClient.post('/students', payload)),
