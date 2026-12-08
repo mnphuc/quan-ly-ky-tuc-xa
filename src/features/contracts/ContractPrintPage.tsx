@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, FileDown, Printer, RotateCcw } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
+import { toast } from 'sonner'
 import { roomsApi } from '@/api/rooms'
 import { studentsApi } from '@/api/students'
 import { Button } from '@/components/ui/button'
@@ -240,22 +241,6 @@ function ContractDocument({
   )
 }
 
-function buildWordDocument(title: string, bodyHtml: string) {
-  return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-<head>
-<meta charset="utf-8">
-<title>${title}</title>
-<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
-<style>
-@page WordSection { size: 21cm 29.7cm; margin: 2cm 2cm 2cm 2.5cm; }
-div.WordSection { page: WordSection; }
-${CONTRACT_CSS}
-</style>
-</head>
-<body><div class="WordSection">${bodyHtml}</div></body>
-</html>`
-}
-
 const STATIC_QUERY = {
   staleTime: Infinity,
   refetchOnWindowFocus: false,
@@ -307,16 +292,20 @@ export default function ContractPrintPage() {
     [contract, loading, revision, studentQuery.data, roomQuery.data],
   )
 
-  const handleDownloadWord = () => {
-    if (!contract || !sheetRef.current) return
-    const html = buildWordDocument(
-      `Hợp đồng ${contract.contractCode}`,
-      sheetRef.current.innerHTML,
-    )
-    saveBlob(
-      new Blob(['﻿', html], { type: 'application/msword' }),
-      `hop-dong-${contract.contractCode}.doc`,
-    )
+  const [exporting, setExporting] = useState(false)
+
+  const handleDownloadWord = async () => {
+    const root = sheetRef.current?.querySelector<HTMLElement>('.contract-doc')
+    if (!contract || !root) return
+    setExporting(true)
+    try {
+      const { htmlToDocx } = await import('@/lib/html-to-docx')
+      saveBlob(await htmlToDocx(root), `hop-dong-${contract.contractCode}.docx`)
+    } catch {
+      toast.error('Không tạo được file Word')
+    } finally {
+      setExporting(false)
+    }
   }
 
   return (
@@ -343,11 +332,11 @@ export default function ContractPrintPage() {
           <Button
             variant="outline"
             size="sm"
-            disabled={!sheet}
+            disabled={!sheet || exporting}
             onClick={handleDownloadWord}
           >
             <FileDown />
-            Tải file Word
+            {exporting ? 'Đang tạo file...' : 'Tải file Word (.docx)'}
           </Button>
           <Button size="sm" disabled={!sheet} onClick={() => window.print()}>
             <Printer />
