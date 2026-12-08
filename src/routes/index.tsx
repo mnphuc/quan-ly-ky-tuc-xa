@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
 import LoginPage from '@/features/auth/LoginPage'
 import BuildingsPage from '@/features/buildings/BuildingsPage'
+import ContractPrintPage from '@/features/contracts/ContractPrintPage'
 import ContractsPage from '@/features/contracts/ContractsPage'
 import DashboardPage from '@/features/dashboard/DashboardPage'
 import InvoicesPage from '@/features/invoices/InvoicesPage'
@@ -14,6 +15,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route element={<ProtectedRoute />}>
+        <Route path="contracts/:id/print" element={<ContractPrintPage />} />
         <Route element={<AppLayout />}>
           <Route index element={<DashboardPage />} />
           <Route path="students" element={<StudentsPage />} />

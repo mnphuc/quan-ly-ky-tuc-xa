@@ -167,6 +167,9 @@ export interface Contract {
   monthlyFee: number
   deposit: number
   status: ContractStatus
+  signedFileName?: string | null
+  signedFileSize?: number | null
+  signedUploadedAt?: string | null
 }
 
 export interface ContractRequest {

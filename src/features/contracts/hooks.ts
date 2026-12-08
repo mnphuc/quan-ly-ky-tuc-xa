@@ -8,7 +8,8 @@ import { toast } from 'sonner'
 import { getErrorMessage } from '@/api/client'
 import { contractsApi } from '@/api/contracts'
 import { MAX_PAGE_SIZE } from '@/lib/constants'
-import type { ContractListParams, ContractRequest } from '@/types'
+import { saveBlob } from '@/lib/download'
+import type { Contract, ContractListParams, ContractRequest } from '@/types'
 
 export function useContracts(params: ContractListParams, enabled = true) {
   return useQuery({
@@ -76,5 +77,51 @@ export function useTerminateContract(onDone: () => void) {
       onDone()
     },
     onError,
+  })
+}
+
+export function useContract(id: number | undefined) {
+  return useQuery({
+    queryKey: ['contracts', 'detail', id],
+    queryFn: () => contractsApi.get(id as number),
+    enabled: id !== undefined && !Number.isNaN(id),
+  })
+}
+
+export function useUploadSignedContract(onDone: () => void) {
+  const { invalidate, onError } = useContractMutationEffects()
+  return useMutation({
+    mutationFn: ({ id, file }: { id: number; file: File }) =>
+      contractsApi.uploadSigned(id, file),
+    onSuccess: () => {
+      toast.success('Đã tải lên bản hợp đồng đã ký')
+      invalidate()
+      onDone()
+    },
+    onError,
+  })
+}
+
+export function useRemoveSignedContract(onDone: () => void) {
+  const { invalidate, onError } = useContractMutationEffects()
+  return useMutation({
+    mutationFn: (id: number) => contractsApi.removeSigned(id),
+    onSuccess: () => {
+      toast.success('Đã xóa bản hợp đồng đã ký')
+      invalidate()
+      onDone()
+    },
+    onError,
+  })
+}
+
+export function useDownloadSignedContract() {
+  return useMutation({
+    mutationFn: async (contract: Contract) => ({
+      blob: await contractsApi.downloadSigned(contract.id),
+      fileName: contract.signedFileName ?? `${contract.contractCode}.docx`,
+    }),
+    onSuccess: ({ blob, fileName }) => saveBlob(blob, fileName),
+    onError: () => toast.error('Không tải được bản hợp đồng đã ký'),
   })
 }
