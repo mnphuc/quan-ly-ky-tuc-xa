@@ -83,7 +83,7 @@ test.describe('Admin - Quản lý hóa đơn', () => {
     const invoice = (await api.listInvoices({ contractId: contract.id })).content[0]
     const electricity = electricityFee(150)
     const water = 8 * WATER_PRICE
-    expect(electricity).toBe(320700)
+    expect(electricity).toBe(441625)
     expect(invoice).toMatchObject({
       month: MONTH,
       year: YEAR,
@@ -95,7 +95,7 @@ test.describe('Admin - Quản lý hóa đơn', () => {
       status: 'UNPAID',
       dueDate: dueDate(MONTH, YEAR),
     })
-    await expect(tableRow(page, invoice.invoiceCode)).toContainText(vnd(990700))
+    await expect(tableRow(page, invoice.invoiceCode)).toContainText(vnd(1111625))
   })
 
   test('[TC_INV_03] Giá trị mặc định và bỏ trống hợp đồng', async ({ page }) => {

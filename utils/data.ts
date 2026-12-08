@@ -108,12 +108,15 @@ const ELECTRICITY_TIERS: Array<[number, number]> = [
 export const WATER_PRICE = 15000
 export const SERVICE_FEE = 50000
 
-export function electricityFee(usage: number) {
+export const PERSONS_PER_NORM = 4
+
+export function electricityFee(usage: number, occupants = 1) {
+  const normFactor = occupants / PERSONS_PER_NORM
   let total = 0
   let lower = 0
   for (const [upper, price] of ELECTRICITY_TIERS) {
     if (usage <= lower) break
-    const bound = Math.min(usage, upper)
+    const bound = Math.min(usage, upper * normFactor)
     total += (bound - lower) * price
     lower = bound
   }
