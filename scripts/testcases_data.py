@@ -436,6 +436,12 @@ TEST_CASES = [
     tc("TC_SAUTH_13", "Phân quyền", "Chưa đăng nhập không truy cập được trang của sinh viên", GUEST_STUDENT,
        ["Lần lượt truy cập /, /my-contract, /my-invoices"], "", ["Tất cả đều chuyển về /login"], HIGH, SEC),
 
+    tc("TC_SAUTH_14", "Điều hướng sau đăng nhập", "Đăng nhập xong quay lại trang đang truy cập trước đó",
+       GUEST_STUDENT + "; đã có tài khoản sinh viên",
+       ["Mở trực tiếp /my-invoices", "Hệ thống chuyển về /login", "Đăng nhập bằng tài khoản sinh viên"], "",
+       ["Bị chuyển hướng tới /login khi chưa đăng nhập",
+        "Sau khi đăng nhập quay về đúng trang /my-invoices (Hóa đơn của tôi)"], MEDIUM),
+
     # ---------------- Sinh viên - Tổng quan ----------------
     tc("TC_SDASH_01", "Tổng quan", "Sinh viên chưa có hợp đồng và hóa đơn", STUDENT + "; chưa có hợp đồng",
        ["Mở trang /"], "",
@@ -509,15 +515,16 @@ TEST_CASES = [
 BUGS = [
     {
         "id": "BUG-01",
-        "tc": "TC_AUTH_06",
+        "tc": "TC_AUTH_06, TC_SAUTH_14",
         "title": "Sau khi đăng nhập không quay lại trang đang truy cập trước đó",
-        "module": "Quản lý - Xác thực (ktx-admin-frontend)",
+        "module": "Xác thực (ktx-admin-frontend, ktx-student-frontend)",
         "severity": "Trung bình",
         "steps": "1. Chưa đăng nhập, mở http://<admin>/rooms\n2. Bị chuyển về /login\n3. Đăng nhập bằng admin / admin123",
         "expected": "Quay lại trang /rooms (location.state.from)",
         "actual": "Luôn chuyển về trang Tổng quan (/)",
         "cause": "LoginPage.tsx: sau khi login() cập nhật state, component render lại với isAuthenticated = true và "
                  "<Navigate to=\"/\" replace /> chạy trước navigate(redirectTo).",
-        "status": "Mới",
+        "fix": "Tính redirectTo trước và dùng <Navigate to={redirectTo} replace /> trong LoginPage.tsx của cả 2 frontend",
+        "status": "Đã sửa",
     },
 ]

@@ -60,7 +60,6 @@ test.describe('Admin - Đăng nhập / Đăng xuất', () => {
   })
 
   test('[TC_AUTH_06] Truy cập trang cần đăng nhập sẽ chuyển về Đăng nhập rồi quay lại trang cũ', async ({ page }) => {
-    test.fail(true, 'BUG-01: LoginPage luôn chuyển về "/" vì <Navigate to="/"> chạy trước navigate(redirectTo)')
     await page.goto('/rooms')
     await expect(page).toHaveURL(/\/login$/)
 

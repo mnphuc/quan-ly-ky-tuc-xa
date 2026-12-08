@@ -144,6 +144,16 @@ test.describe('Sinh viên - Đăng ký / Đăng nhập', () => {
     await expect(page).toHaveURL(/\/login$/)
   })
 
+  test('[TC_SAUTH_14] Đăng nhập xong quay lại trang đang truy cập trước đó', async ({ page, api }) => {
+    const account = await api.createStudentAccount()
+    await page.goto('/my-invoices')
+    await expect(page).toHaveURL(/\/login$/)
+
+    await new LoginPage(page).login(account.username, account.password)
+    await expect(page).toHaveURL(/\/my-invoices$/)
+    await expect(new AppShell(page).heading).toHaveText('Hóa đơn của tôi')
+  })
+
   test('[TC_SAUTH_13] Chưa đăng nhập không truy cập được trang của sinh viên', async ({ page }) => {
     for (const path of ['/', '/my-contract', '/my-invoices']) {
       await page.goto(path)

@@ -111,7 +111,11 @@ def build_testcase_sheet(wb, results):
     for idx, width in enumerate(widths, start=1):
         ws.column_dimensions[get_column_letter(idx)].width = width
 
-    bug_by_tc = {bug["tc"]: bug["id"] for bug in BUGS}
+    bug_by_tc = {
+        tc_id.strip(): f'{bug["id"]} ({bug["status"].lower()})'
+        for bug in BUGS
+        for tc_id in bug["tc"].split(",")
+    }
     for index, case in enumerate(TEST_CASES, start=1):
         module, script = module_of(case["id"])
         status, actual, duration = outcome(results.get(case["id"]))
@@ -276,15 +280,15 @@ def build_summary_sheet(wb, last_row, run_start):
 def build_bug_sheet(wb):
     ws = wb.create_sheet("Lỗi phát hiện")
     headers = ["Mã lỗi", "Test case", "Tiêu đề", "Phân hệ", "Mức độ", "Các bước tái hiện",
-               "Kết quả mong đợi", "Kết quả thực tế", "Nguyên nhân (phân tích mã nguồn)", "Trạng thái"]
-    widths = [10, 13, 36, 26, 11, 40, 30, 30, 50, 11]
+               "Kết quả mong đợi", "Kết quả thực tế", "Nguyên nhân (phân tích mã nguồn)", "Cách sửa", "Trạng thái"]
+    widths = [10, 16, 36, 26, 11, 40, 30, 30, 50, 40, 11]
     ws.append(headers)
     style_header(ws, 1, len(headers))
     for idx, width in enumerate(widths, start=1):
         ws.column_dimensions[get_column_letter(idx)].width = width
     for bug in BUGS:
         ws.append([bug["id"], bug["tc"], bug["title"], bug["module"], bug["severity"], bug["steps"],
-                   bug["expected"], bug["actual"], bug["cause"], bug["status"]])
+                   bug["expected"], bug["actual"], bug["cause"], bug.get("fix", ""), bug["status"]])
         for col in range(1, len(headers) + 1):
             cell = ws.cell(row=ws.max_row, column=col)
             cell.font = font(bold=(col == 1))
