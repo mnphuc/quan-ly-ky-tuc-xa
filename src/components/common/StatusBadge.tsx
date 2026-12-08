@@ -2,10 +2,9 @@ import { Badge } from '@/components/ui/badge'
 import {
   CONTRACT_STATUS_LABELS,
   INVOICE_STATUS_LABELS,
-  ROOM_STATUS_LABELS,
 } from '@/lib/constants'
 import { cn } from '@/lib/utils'
-import type { ContractStatus, InvoiceStatus, RoomStatus } from '@/types'
+import type { ContractStatus, InvoiceStatus } from '@/types'
 
 type Tone = 'success' | 'warning' | 'danger' | 'neutral' | 'info'
 
@@ -22,19 +21,11 @@ const toneClasses: Record<Tone, string> = {
 }
 
 type StatusBadgeProps =
-  | { type: 'room'; status: RoomStatus }
   | { type: 'contract'; status: ContractStatus }
   | { type: 'invoice'; status: InvoiceStatus }
 
 function resolve(props: StatusBadgeProps): { label: string; tone: Tone } {
   switch (props.type) {
-    case 'room':
-      return {
-        label: ROOM_STATUS_LABELS[props.status],
-        tone: { AVAILABLE: 'success', FULL: 'warning', MAINTENANCE: 'neutral' }[
-          props.status
-        ] as Tone,
-      }
     case 'contract':
       return {
         label: CONTRACT_STATUS_LABELS[props.status],

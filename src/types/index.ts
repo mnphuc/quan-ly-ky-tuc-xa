@@ -2,12 +2,6 @@ export type Role = 'ADMIN' | 'MANAGER' | 'STUDENT'
 
 export type Gender = 'MALE' | 'FEMALE' | 'OTHER'
 
-export type GenderRestriction = 'MALE' | 'FEMALE' | 'ANY'
-
-export type RoomType = 'STANDARD' | 'SERVICE' | 'VIP'
-
-export type RoomStatus = 'AVAILABLE' | 'FULL' | 'MAINTENANCE'
-
 export type ContractStatus = 'PENDING' | 'ACTIVE' | 'TERMINATED' | 'EXPIRED'
 
 export type InvoiceStatus = 'UNPAID' | 'PAID' | 'OVERDUE'
@@ -32,21 +26,6 @@ export interface PageResponse<T> {
 export interface PageParams {
   page?: number
   size?: number
-}
-
-export interface StudentListParams extends PageParams {
-  keyword?: string
-  faculty?: string
-}
-
-export interface RoomListParams extends PageParams {
-  buildingId?: number
-  status?: RoomStatus
-}
-
-export interface AvailableRoomParams {
-  buildingId?: number
-  gender?: GenderRestriction
 }
 
 export interface ContractListParams extends PageParams {
@@ -113,47 +92,6 @@ export interface Student {
   hometown: string | null
 }
 
-export type StudentRequest = Omit<Student, 'id' | 'userId'> & {
-  userId?: number | null
-}
-
-export interface Building {
-  id: number
-  code: string
-  name: string
-  genderRestriction: GenderRestriction
-  floors: number
-  description: string | null
-}
-
-export type BuildingRequest = Omit<Building, 'id'>
-
-export interface Room {
-  id: number
-  buildingId: number
-  buildingCode: string
-  buildingName: string
-  genderRestriction: GenderRestriction
-  roomNumber: string
-  floor: number
-  roomType: RoomType
-  capacity: number
-  currentOccupancy: number
-  pricePerMonth: number
-  status: RoomStatus
-}
-
-export type RoomRequest = Pick<
-  Room,
-  | 'buildingId'
-  | 'roomNumber'
-  | 'floor'
-  | 'roomType'
-  | 'capacity'
-  | 'pricePerMonth'
-> &
-  Partial<Pick<Room, 'status'>>
-
 export interface Contract {
   id: number
   contractCode: string
@@ -168,14 +106,6 @@ export interface Contract {
   monthlyFee: number
   deposit: number
   status: ContractStatus
-}
-
-export interface ContractRequest {
-  studentId: number
-  roomId: number
-  startDate: string
-  endDate: string
-  deposit: number
 }
 
 export interface Invoice {
@@ -198,24 +128,4 @@ export interface Invoice {
   status: InvoiceStatus
   dueDate: string
   paidAt: string | null
-}
-
-export interface GenerateInvoiceRequest {
-  contractId: number
-  month: number
-  year: number
-}
-
-export interface UtilityReadingRequest {
-  roomId: number
-  month: number
-  year: number
-  electricityOld: number
-  electricityNew: number
-  waterOld: number
-  waterNew: number
-}
-
-export interface UtilityReading extends UtilityReadingRequest {
-  id: number
 }

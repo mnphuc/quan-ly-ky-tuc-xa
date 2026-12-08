@@ -8,7 +8,6 @@ import {
   formatCurrency,
   formatDate,
   formatRoomName,
-  formatStudentName,
 } from '@/lib/format'
 import type { Invoice, PageResponse } from '@/types'
 import { InvoiceDetailDialog } from './InvoiceDetailDialog'
@@ -19,7 +18,6 @@ interface InvoiceTableProps {
   isLoading: boolean
   page: number
   onPageChange: (page: number) => void
-  showStudent?: boolean
 }
 
 export function InvoiceTable({
@@ -27,7 +25,6 @@ export function InvoiceTable({
   isLoading,
   page,
   onPageChange,
-  showStudent = false,
 }: InvoiceTableProps) {
   const [viewing, setViewing] = useState<Invoice | null>(null)
   const [paying, setPaying] = useState<Invoice | null>(null)
@@ -39,15 +36,6 @@ export function InvoiceTable({
       header: 'Mã hóa đơn',
       cell: (row) => <span className="font-medium">{row.invoiceCode}</span>,
     },
-    ...(showStudent
-      ? [
-          {
-            key: 'student',
-            header: 'Sinh viên',
-            cell: (row: Invoice) => formatStudentName(row),
-          },
-        ]
-      : []),
     {
       key: 'room',
       header: 'Phòng',

@@ -65,7 +65,7 @@ export default function LoginPage() {
           <div className="space-y-1">
             <CardTitle className="text-2xl">Đăng nhập</CardTitle>
             <CardDescription>
-              Hệ thống quản lý ký túc xá PTIT
+              Cổng sinh viên ký túc xá PTIT
             </CardDescription>
           </div>
         </CardHeader>

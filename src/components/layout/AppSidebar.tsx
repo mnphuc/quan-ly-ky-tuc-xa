@@ -20,8 +20,6 @@ export function AppSidebar() {
   const { pathname } = useLocation()
   const { role, user } = useAuth()
 
-  const items = NAV_ITEMS.filter((item) => role && item.roles.includes(role))
-
   return (
     <Sidebar>
       <SidebarHeader className="border-b px-4 py-3">
@@ -32,7 +30,7 @@ export function AppSidebar() {
           <div className="flex flex-col leading-tight">
             <span className="text-sm font-semibold">Ký túc xá PTIT</span>
             <span className="text-xs text-muted-foreground">
-              Hệ thống quản lý
+              Cổng sinh viên
             </span>
           </div>
         </Link>
@@ -42,7 +40,7 @@ export function AppSidebar() {
           <SidebarGroupLabel>Menu</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {items.map((item) => {
+              {NAV_ITEMS.map((item) => {
                 const isActive = item.end
                   ? pathname === item.path
                   : pathname.startsWith(item.path)

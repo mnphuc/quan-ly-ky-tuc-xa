@@ -43,23 +43,10 @@ export function formatDateTime(value: string | null | undefined) {
   return Number.isNaN(date.getTime()) ? value : dateTimeFormatter.format(date)
 }
 
-export function toDateInput(value: string | null | undefined) {
-  return value ? value.slice(0, 10) : ''
-}
-
-interface StudentRef {
-  studentId: number
-  studentName?: string | null
-}
-
 interface RoomRef {
   roomId: number
   roomNumber?: string | null
   buildingName?: string | null
-}
-
-export function formatStudentName(item: StudentRef) {
-  return item.studentName ?? `#${item.studentId}`
 }
 
 export function formatRoomName(item: RoomRef) {
