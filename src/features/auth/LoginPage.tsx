@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Navigate, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { Building } from 'lucide-react'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -100,6 +100,15 @@ export default function LoginPage() {
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
             </Button>
+            <p className="text-center text-sm text-muted-foreground">
+              Chưa có tài khoản?{' '}
+              <Link
+                to="/register"
+                className="font-medium text-primary hover:underline"
+              >
+                Đăng ký
+              </Link>
+            </p>
           </form>
         </CardContent>
       </Card>

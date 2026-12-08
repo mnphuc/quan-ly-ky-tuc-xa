@@ -83,6 +83,13 @@ export interface RegisterRequest {
   password: string
   fullName: string
   email: string
+  studentCode: string
+  gender: Gender
+  dateOfBirth?: string
+  phone?: string
+  faculty?: string
+  className?: string
+  hometown?: string
 }
 
 export interface AuthResponse {

@@ -7,7 +7,6 @@ import {
 import { toast } from 'sonner'
 import { getErrorMessage, isNotFoundError } from '@/api/client'
 import { studentsApi } from '@/api/students'
-import { MAX_PAGE_SIZE } from '@/lib/constants'
 import type { StudentListParams, StudentRequest } from '@/types'
 
 export function useStudents(params: StudentListParams) {
@@ -15,15 +14,6 @@ export function useStudents(params: StudentListParams) {
     queryKey: ['students', params],
     queryFn: () => studentsApi.list(params),
     placeholderData: keepPreviousData,
-  })
-}
-
-export function useAllStudents(enabled = true) {
-  return useQuery({
-    queryKey: ['students', 'all'],
-    queryFn: () => studentsApi.list({ page: 0, size: MAX_PAGE_SIZE }),
-    select: (data) => data.content,
-    enabled,
   })
 }
 

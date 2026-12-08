@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { FormField } from '@/components/common/FormField'
 import { SelectInput } from '@/components/common/SelectInput'
+import { StudentSearchSelect } from '@/components/common/StudentSearchSelect'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -15,7 +16,7 @@ import {
 import { FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { formatCurrency } from '@/lib/format'
-import type { Room, Student } from '@/types'
+import type { Room } from '@/types'
 import { useCreateContract } from './hooks'
 
 const schema = z
@@ -36,11 +37,9 @@ const schema = z
 type FormValues = z.infer<typeof schema>
 
 function ContractForm({
-  students,
   rooms,
   onClose,
 }: {
-  students: Student[]
   rooms: Room[]
   onClose: () => void
 }) {
@@ -60,11 +59,6 @@ function ContractForm({
       deposit: 0,
     },
   })
-
-  const studentOptions = students.map((student) => ({
-    value: String(student.id),
-    label: `${student.studentCode} - ${student.fullName}`,
-  }))
 
   const roomOptions = rooms.map((room) => ({
     value: String(room.id),
@@ -93,12 +87,11 @@ function ContractForm({
             control={control}
             name="studentId"
             render={({ field }) => (
-              <SelectInput
+              <StudentSearchSelect
                 id="studentId"
                 value={field.value}
-                onChange={field.onChange}
-                options={studentOptions}
-                placeholder="Chọn sinh viên"
+                onChange={(value) => field.onChange(value)}
+                invalid={Boolean(errors.studentId)}
               />
             )}
           />
@@ -163,14 +156,12 @@ function ContractForm({
 interface ContractFormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  students: Student[]
   rooms: Room[]
 }
 
 export function ContractFormDialog({
   open,
   onOpenChange,
-  students,
   rooms,
 }: ContractFormDialogProps) {
   return (
@@ -183,7 +174,6 @@ export function ContractFormDialog({
           </DialogDescription>
         </DialogHeader>
         <ContractForm
-          students={students}
           rooms={rooms}
           onClose={() => onOpenChange(false)}
         />

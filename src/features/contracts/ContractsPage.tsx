@@ -16,7 +16,6 @@ import {
 } from '@/lib/format'
 import type { Contract, ContractStatus } from '@/types'
 import { useAvailableRooms } from '../rooms/hooks'
-import { useAllStudents } from '../students/hooks'
 import { ContractFormDialog } from './ContractFormDialog'
 import {
   useApproveContract,
@@ -46,7 +45,6 @@ export default function ContractsPage() {
     page,
     size: PAGE_SIZE,
   })
-  const { data: students = [] } = useAllStudents()
   const { data: availableRooms = [] } = useAvailableRooms()
 
   const approveMutation = useApproveContract(() => setApproving(null))
@@ -150,7 +148,6 @@ export default function ContractsPage() {
       <ContractFormDialog
         open={formOpen}
         onOpenChange={setFormOpen}
-        students={students}
         rooms={availableRooms}
       />
       <ConfirmDialog
