@@ -13,6 +13,7 @@ public class ContractInfo {
     private Long roomId;
     private LocalDate startDate;
     private LocalDate endDate;
+    private LocalDate actualEndDate;
     private BigDecimal monthlyFee;
     private String status;
 }

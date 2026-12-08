@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import vn.ptit.ktx.common.dto.PageResponse;
 import vn.ptit.ktx.contract.dto.request.ContractRequest;
 import vn.ptit.ktx.contract.dto.response.ContractResponse;
+import vn.ptit.ktx.contract.dto.response.RoomOccupantResponse;
 import vn.ptit.ktx.contract.entity.ContractStatus;
 
 public interface ContractService {
@@ -24,7 +25,7 @@ public interface ContractService {
 
     boolean hasOpenContract(Long studentId);
 
-    long countBillableInRoom(Long roomId, int month, int year);
+    List<RoomOccupantResponse> findOccupantsInRoom(Long roomId, int month, int year);
 
     List<Long> findEndedActiveContractIds();
 

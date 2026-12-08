@@ -1,7 +1,6 @@
 package vn.ptit.ktx.billing.service.impl;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -28,12 +27,14 @@ import vn.ptit.ktx.billing.dto.request.GenerateInvoiceRequest;
 import vn.ptit.ktx.billing.dto.response.InvoiceResponse;
 import vn.ptit.ktx.billing.entity.Invoice;
 import vn.ptit.ktx.billing.entity.InvoiceStatus;
-import vn.ptit.ktx.billing.entity.UtilityReading;
+import vn.ptit.ktx.billing.entity.RoomUtilityBill;
+import vn.ptit.ktx.billing.entity.UtilityAllocation;
 import vn.ptit.ktx.billing.mapper.InvoiceMapper;
 import vn.ptit.ktx.billing.repository.InvoiceRepository;
 import vn.ptit.ktx.billing.repository.InvoiceSpecifications;
-import vn.ptit.ktx.billing.repository.UtilityReadingRepository;
+import vn.ptit.ktx.billing.repository.UtilityAllocationRepository;
 import vn.ptit.ktx.billing.service.InvoiceService;
+import vn.ptit.ktx.billing.service.RoomUtilityBillService;
 import vn.ptit.ktx.billing.strategy.FeeStrategyFactory;
 import vn.ptit.ktx.billing.strategy.FeeType;
 import vn.ptit.ktx.common.dto.PageResponse;
@@ -46,10 +47,11 @@ import vn.ptit.ktx.common.security.SecurityHeaders;
 @Transactional(readOnly = true)
 public class InvoiceServiceImpl implements InvoiceService {
 
-    private static final Set<String> BILLABLE_STATUSES = Set.of("ACTIVE", "EXPIRED");
+    private static final Set<String> BILLABLE_STATUSES = Set.of("ACTIVE", "EXPIRED", "TERMINATED");
 
     private final InvoiceRepository invoiceRepository;
-    private final UtilityReadingRepository utilityReadingRepository;
+    private final RoomUtilityBillService roomUtilityBillService;
+    private final UtilityAllocationRepository utilityAllocationRepository;
     private final ContractGateway contractGateway;
     private final StudentGateway studentGateway;
     private final RoomGateway roomGateway;
@@ -63,30 +65,33 @@ public class InvoiceServiceImpl implements InvoiceService {
         ContractInfo contract = contractGateway.getContract(request.getContractId());
         if (!BILLABLE_STATUSES.contains(contract.getStatus())) {
             throw new BusinessException(
-                    "Invoices can only be generated for active or expired contracts", HttpStatus.CONFLICT);
+                    "Invoices can only be generated for active, expired or terminated contracts",
+                    HttpStatus.CONFLICT);
         }
         YearMonth period = YearMonth.of(request.getYear(), request.getMonth());
-        if (contract.getStartDate().isAfter(period.atEndOfMonth())
-                || contract.getEndDate().isBefore(period.atDay(1))) {
+        LocalDate occupiedUntil = contract.getActualEndDate() != null
+                ? contract.getActualEndDate()
+                : contract.getEndDate();
+        if (contract.getStartDate().isAfter(period.atEndOfMonth()) || occupiedUntil.isBefore(period.atDay(1))) {
             throw new BusinessException("The billing period is outside the contract term", HttpStatus.CONFLICT);
         }
         if (invoiceRepository.existsByContractIdAndMonthAndYear(
                 contract.getId(), request.getMonth(), request.getYear())) {
             throw new BusinessException("Invoice already exists for this contract and period", HttpStatus.CONFLICT);
         }
-        UtilityReading reading = utilityReadingRepository
-                .findByRoomIdAndMonthAndYear(contract.getRoomId(), request.getMonth(), request.getYear())
+        RoomUtilityBill bill = roomUtilityBillService.getOrFinalize(
+                contract.getRoomId(), request.getMonth(), request.getYear());
+        UtilityAllocation allocation = utilityAllocationRepository
+                .findByRoomBillIdAndContractId(bill.getId(), contract.getId())
                 .orElseThrow(() -> new BusinessException(
-                        "Utility reading for this room and period has not been recorded"));
+                        "This contract is not part of the room's finalized utility bill for this period",
+                        HttpStatus.CONFLICT));
 
-        int sharedBy = (int) Math.max(1, contractGateway.countBillableInRoom(
-                contract.getRoomId(), request.getMonth(), request.getYear()));
         BigDecimal roomFee = contract.getMonthlyFee();
-        BigDecimal electricityFee = share(feeStrategyFactory.getStrategy(FeeType.ELECTRICITY)
-                .calculate(reading.electricityUsage()), sharedBy);
-        BigDecimal waterFee = share(
-                feeStrategyFactory.getStrategy(FeeType.WATER).calculate(reading.waterUsage()), sharedBy);
-        BigDecimal serviceFee = feeStrategyFactory.getStrategy(FeeType.SERVICE).calculate(BigDecimal.ONE);
+        BigDecimal electricityFee = allocation.getElectricityShare();
+        BigDecimal waterFee = allocation.getWaterShare();
+        BigDecimal serviceFee = feeStrategyFactory.getStrategy(FeeType.SERVICE)
+                .calculate(BigDecimal.ONE, BigDecimal.ONE);
 
         Invoice invoice = new Invoice();
         invoice.setInvoiceCode(generateCode(request.getMonth(), request.getYear()));
@@ -99,7 +104,9 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoice.setElectricityFee(electricityFee);
         invoice.setWaterFee(waterFee);
         invoice.setServiceFee(serviceFee);
-        invoice.setSharedBy(sharedBy);
+        invoice.setSharedBy(bill.getOccupantCount());
+        invoice.setDaysStayed(allocation.getDaysStayed());
+        invoice.setPeriodDays(bill.getPeriodDays());
         invoice.setTotalAmount(roomFee.add(electricityFee).add(waterFee).add(serviceFee));
         invoice.setStatus(InvoiceStatus.UNPAID);
         invoice.setDueDate(YearMonth.of(request.getYear(), request.getMonth())
@@ -148,10 +155,6 @@ public class InvoiceServiceImpl implements InvoiceService {
     public int markOverdueInvoices() {
         return invoiceRepository.transitionOverdue(
                 InvoiceStatus.UNPAID, InvoiceStatus.OVERDUE, LocalDate.now(), LocalDateTime.now());
-    }
-
-    private static BigDecimal share(BigDecimal roomAmount, int sharedBy) {
-        return roomAmount.divide(BigDecimal.valueOf(sharedBy), 2, RoundingMode.HALF_UP);
     }
 
     private Long resolveCallerStudentId(Long userId, String role) {

@@ -25,16 +25,15 @@ public class TieredElectricityFeeStrategy implements FeeCalculationStrategy {
     }
 
     @Override
-    public BigDecimal calculate(BigDecimal usage) {
+    public BigDecimal calculate(BigDecimal usage, BigDecimal normFactor) {
         BigDecimal total = BigDecimal.ZERO;
         BigDecimal lowerBound = BigDecimal.ZERO;
         for (Tier tier : TIERS) {
             if (usage.compareTo(lowerBound) <= 0) {
                 break;
             }
-            BigDecimal upper = tier.upperBound() == null || usage.compareTo(tier.upperBound()) < 0
-                    ? usage
-                    : tier.upperBound();
+            BigDecimal bound = tier.upperBound() == null ? null : tier.upperBound().multiply(normFactor);
+            BigDecimal upper = bound == null || usage.compareTo(bound) < 0 ? usage : bound;
             total = total.add(upper.subtract(lowerBound).multiply(tier.pricePerKwh()));
             lowerBound = upper;
         }

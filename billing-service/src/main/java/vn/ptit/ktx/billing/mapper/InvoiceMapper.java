@@ -21,6 +21,8 @@ public class InvoiceMapper {
                 .waterFee(invoice.getWaterFee())
                 .serviceFee(invoice.getServiceFee())
                 .sharedBy(invoice.getSharedBy())
+                .daysStayed(invoice.getDaysStayed())
+                .periodDays(invoice.getPeriodDays())
                 .totalAmount(invoice.getTotalAmount())
                 .status(invoice.getStatus().name())
                 .dueDate(invoice.getDueDate())

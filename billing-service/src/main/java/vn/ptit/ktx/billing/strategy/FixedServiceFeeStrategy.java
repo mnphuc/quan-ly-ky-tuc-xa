@@ -18,7 +18,7 @@ public class FixedServiceFeeStrategy implements FeeCalculationStrategy {
     }
 
     @Override
-    public BigDecimal calculate(BigDecimal usage) {
+    public BigDecimal calculate(BigDecimal usage, BigDecimal normFactor) {
         return properties.getServiceFee().setScale(2, RoundingMode.HALF_UP);
     }
 }

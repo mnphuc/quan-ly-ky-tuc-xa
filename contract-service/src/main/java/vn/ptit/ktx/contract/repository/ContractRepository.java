@@ -12,8 +12,8 @@ public interface ContractRepository extends JpaRepository<Contract, Long>, JpaSp
 
     boolean existsByStudentIdAndStatusIn(Long studentId, Collection<ContractStatus> statuses);
 
-    long countByRoomIdAndStatusInAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
-            Long roomId, Collection<ContractStatus> statuses, LocalDate periodEnd, LocalDate periodStart);
+    List<Contract> findByRoomIdAndStatusInAndStartDateLessThanEqualOrderByIdAsc(
+            Long roomId, Collection<ContractStatus> statuses, LocalDate periodEnd);
 
     List<Contract> findByStatusAndEndDateBefore(ContractStatus status, LocalDate date);
 }

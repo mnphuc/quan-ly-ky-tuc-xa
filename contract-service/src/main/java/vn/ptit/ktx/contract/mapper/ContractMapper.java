@@ -15,6 +15,7 @@ public class ContractMapper {
                 .roomId(contract.getRoomId())
                 .startDate(contract.getStartDate())
                 .endDate(contract.getEndDate())
+                .actualEndDate(contract.getActualEndDate())
                 .monthlyFee(contract.getMonthlyFee())
                 .deposit(contract.getDeposit())
                 .status(contract.getStatus().name())

@@ -20,6 +20,7 @@ public class ContractResponse {
     private String buildingName;
     private LocalDate startDate;
     private LocalDate endDate;
+    private LocalDate actualEndDate;
     private BigDecimal monthlyFee;
     private BigDecimal deposit;
     private String status;

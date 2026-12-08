@@ -6,5 +6,5 @@ public interface FeeCalculationStrategy {
 
     FeeType type();
 
-    BigDecimal calculate(BigDecimal usage);
+    BigDecimal calculate(BigDecimal usage, BigDecimal normFactor);
 }

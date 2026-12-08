@@ -35,6 +35,9 @@ public class Contract extends BaseEntity {
     @Column(name = "end_date", nullable = false)
     private LocalDate endDate;
 
+    @Column(name = "actual_end_date")
+    private LocalDate actualEndDate;
+
     @Column(name = "monthly_fee", nullable = false, precision = 15, scale = 2)
     private BigDecimal monthlyFee;
 

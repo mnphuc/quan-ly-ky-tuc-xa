@@ -18,7 +18,7 @@ public class FlatWaterFeeStrategy implements FeeCalculationStrategy {
     }
 
     @Override
-    public BigDecimal calculate(BigDecimal usage) {
+    public BigDecimal calculate(BigDecimal usage, BigDecimal normFactor) {
         return usage.multiply(properties.getWaterPricePerCubicMeter()).setScale(2, RoundingMode.HALF_UP);
     }
 }

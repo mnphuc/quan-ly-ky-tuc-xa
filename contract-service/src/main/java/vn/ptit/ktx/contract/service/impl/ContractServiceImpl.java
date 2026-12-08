@@ -26,6 +26,7 @@ import vn.ptit.ktx.contract.client.dto.RoomInfo;
 import vn.ptit.ktx.contract.client.dto.StudentInfo;
 import vn.ptit.ktx.contract.dto.request.ContractRequest;
 import vn.ptit.ktx.contract.dto.response.ContractResponse;
+import vn.ptit.ktx.contract.dto.response.RoomOccupantResponse;
 import vn.ptit.ktx.contract.entity.Contract;
 import vn.ptit.ktx.contract.entity.ContractStatus;
 import vn.ptit.ktx.contract.mapper.ContractMapper;
@@ -41,7 +42,8 @@ import vn.ptit.ktx.contract.state.ContractStateFactory;
 public class ContractServiceImpl implements ContractService {
 
     private static final List<ContractStatus> OPEN_STATUSES = List.of(ContractStatus.PENDING, ContractStatus.ACTIVE);
-    private static final List<ContractStatus> BILLABLE_STATUSES = List.of(ContractStatus.ACTIVE, ContractStatus.EXPIRED);
+    private static final List<ContractStatus> OCCUPYING_STATUSES =
+            List.of(ContractStatus.ACTIVE, ContractStatus.EXPIRED, ContractStatus.TERMINATED);
 
     private final ContractRepository contractRepository;
     private final ContractMapper contractMapper;
@@ -122,6 +124,10 @@ public class ContractServiceImpl implements ContractService {
         ContractState current = ContractStateFactory.of(contract.getStatus());
         ContractStatus next = current.terminate();
         releaseRoomSlot(contract, current);
+        if (contract.getStatus() == ContractStatus.ACTIVE) {
+            LocalDate today = LocalDate.now();
+            contract.setActualEndDate(today.isBefore(contract.getEndDate()) ? today : contract.getEndDate());
+        }
         contract.setStatus(next);
         return toEnrichedResponse(contractRepository.save(contract));
     }
@@ -143,10 +149,32 @@ public class ContractServiceImpl implements ContractService {
     }
 
     @Override
-    public long countBillableInRoom(Long roomId, int month, int year) {
+    public List<RoomOccupantResponse> findOccupantsInRoom(Long roomId, int month, int year) {
         YearMonth period = YearMonth.of(year, month);
-        return contractRepository.countByRoomIdAndStatusInAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
-                roomId, BILLABLE_STATUSES, period.atEndOfMonth(), period.atDay(1));
+        LocalDate periodStart = period.atDay(1);
+        return contractRepository
+                .findByRoomIdAndStatusInAndStartDateLessThanEqualOrderByIdAsc(
+                        roomId, OCCUPYING_STATUSES, period.atEndOfMonth())
+                .stream()
+                .filter(contract -> {
+                    LocalDate occupiedUntil = occupiedUntil(contract);
+                    return occupiedUntil != null && !occupiedUntil.isBefore(periodStart);
+                })
+                .map(contract -> RoomOccupantResponse.builder()
+                        .contractId(contract.getId())
+                        .studentId(contract.getStudentId())
+                        .startDate(contract.getStartDate())
+                        .endDate(occupiedUntil(contract))
+                        .status(contract.getStatus().name())
+                        .build())
+                .toList();
+    }
+
+    private static LocalDate occupiedUntil(Contract contract) {
+        if (contract.getActualEndDate() != null) {
+            return contract.getActualEndDate();
+        }
+        return contract.getStatus() == ContractStatus.TERMINATED ? null : contract.getEndDate();
     }
 
     @Override
