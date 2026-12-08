@@ -1,0 +1,61 @@
+package vn.ptit.ktx.gateway.filter;
+
+import java.util.List;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.server.PathContainer;
+import org.springframework.stereotype.Component;
+import org.springframework.web.util.pattern.PathPattern;
+import org.springframework.web.util.pattern.PathPatternParser;
+import vn.ptit.ktx.common.security.SecurityHeaders;
+
+@Component
+public class RoleAccessPolicy {
+
+    private static final String ROLE_ADMIN = "ADMIN";
+    private static final String ROLE_MANAGER = "MANAGER";
+
+    private static final PathPatternParser PARSER = new PathPatternParser();
+
+    private static final List<Rule> INTERNAL_ONLY = List.of(
+            rule(HttpMethod.PUT, "/api/rooms/*/occupancy/**"),
+            rule(HttpMethod.POST, "/api/auth/internal/**"),
+            rule(HttpMethod.DELETE, "/api/auth/internal/**"),
+            rule(HttpMethod.GET, "/api/contracts/internal/**"));
+
+    private static final List<Rule> STUDENT_ALLOWED = List.of(
+            rule(HttpMethod.GET, "/api/auth/me"),
+            rule(HttpMethod.GET, "/api/students/me"),
+            rule(HttpMethod.GET, "/api/buildings/**"),
+            rule(HttpMethod.GET, "/api/rooms/**"),
+            rule(HttpMethod.GET, "/api/contracts"),
+            rule(HttpMethod.GET, "/api/contracts/*"),
+            rule(HttpMethod.GET, "/api/contracts/*/signed-document"),
+            rule(HttpMethod.GET, "/api/invoices"),
+            rule(HttpMethod.GET, "/api/invoices/*"),
+            rule(HttpMethod.GET, "/api/utility-readings/**"));
+
+    public boolean isAllowed(String role, HttpMethod method, String path) {
+        PathContainer container = PathContainer.parsePath(path);
+        if (matchesAny(INTERNAL_ONLY, method, container)) {
+            return false;
+        }
+        if (ROLE_ADMIN.equals(role) || ROLE_MANAGER.equals(role)) {
+            return true;
+        }
+        if (SecurityHeaders.ROLE_STUDENT.equals(role)) {
+            return matchesAny(STUDENT_ALLOWED, method, container);
+        }
+        return false;
+    }
+
+    private static boolean matchesAny(List<Rule> rules, HttpMethod method, PathContainer path) {
+        return rules.stream().anyMatch(rule -> rule.method().equals(method) && rule.pattern().matches(path));
+    }
+
+    private static Rule rule(HttpMethod method, String pattern) {
+        return new Rule(method, PARSER.parse(pattern));
+    }
+
+    private record Rule(HttpMethod method, PathPattern pattern) {
+    }
+}

@@ -1,0 +1,67 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              enabled: false
+          globalcors:
+            cors-configurations:
+              "[/**]":
+                allowed-origins:
+                  - http://localhost:5173
+                  - http://localhost:5174
+                allowed-methods:
+                  - GET
+                  - POST
+                  - PUT
+                  - PATCH
+                  - DELETE
+                  - OPTIONS
+                allowed-headers: "*"
+                allow-credentials: true
+                max-age: 3600
+          routes:
+            - id: auth-service
+              uri: lb://auth-service
+              predicates:
+                - Path=/api/auth/**
+            - id: student-service
+              uri: lb://student-service
+              predicates:
+                - Path=/api/students/**
+            - id: room-service
+              uri: lb://room-service
+              predicates:
+                - Path=/api/buildings/**,/api/rooms/**
+            - id: contract-service
+              uri: lb://contract-service
+              predicates:
+                - Path=/api/contracts/**
+            - id: billing-service
+              uri: lb://billing-service
+              predicates:
+                - Path=/api/invoices/**,/api/utility-readings/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+
+jwt:
+  secret: ${JWT_SECRET:a3R4LWRldi1vbmx5LXNlY3JldC1rZXktY2hhbmdlLW1lLTAxMjM0NTY3ODlhYmNkZWY=}
+  expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
