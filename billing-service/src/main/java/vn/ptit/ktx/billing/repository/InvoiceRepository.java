@@ -14,6 +14,8 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long>, JpaSpec
 
     boolean existsByContractIdAndMonthAndYear(Long contractId, Integer month, Integer year);
 
+    boolean existsByRoomIdAndMonthAndYear(Long roomId, Integer month, Integer year);
+
     @Modifying
     @Query("update Invoice i set i.status = :to, i.updatedAt = :now "
             + "where i.status = :from and i.dueDate < :today")

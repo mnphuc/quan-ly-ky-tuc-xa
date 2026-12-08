@@ -50,6 +50,9 @@ public class Invoice extends BaseEntity {
     @Column(name = "service_fee", nullable = false, precision = 15, scale = 2)
     private BigDecimal serviceFee;
 
+    @Column(name = "shared_by", nullable = false)
+    private Integer sharedBy = 1;
+
     @Column(name = "total_amount", nullable = false, precision = 15, scale = 2)
     private BigDecimal totalAmount;
 

@@ -25,6 +25,7 @@ public class InvoiceResponse {
     private BigDecimal electricityFee;
     private BigDecimal waterFee;
     private BigDecimal serviceFee;
+    private Integer sharedBy;
     private BigDecimal totalAmount;
     private String status;
     private LocalDate dueDate;

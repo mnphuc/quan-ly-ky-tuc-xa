@@ -2,6 +2,7 @@ package vn.ptit.ktx.contract.service.impl;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
@@ -40,6 +41,7 @@ import vn.ptit.ktx.contract.state.ContractStateFactory;
 public class ContractServiceImpl implements ContractService {
 
     private static final List<ContractStatus> OPEN_STATUSES = List.of(ContractStatus.PENDING, ContractStatus.ACTIVE);
+    private static final List<ContractStatus> BILLABLE_STATUSES = List.of(ContractStatus.ACTIVE, ContractStatus.EXPIRED);
 
     private final ContractRepository contractRepository;
     private final ContractMapper contractMapper;
@@ -51,6 +53,9 @@ public class ContractServiceImpl implements ContractService {
     public ContractResponse create(ContractRequest request) {
         if (!request.getEndDate().isAfter(request.getStartDate())) {
             throw new BusinessException("End date must be after start date");
+        }
+        if (!request.getEndDate().isAfter(LocalDate.now())) {
+            throw new BusinessException("End date must be in the future");
         }
         StudentInfo student = studentGateway.getStudent(request.getStudentId());
         RoomInfo room = roomGateway.getRoom(request.getRoomId());
@@ -70,12 +75,14 @@ public class ContractServiceImpl implements ContractService {
         contract.setStatus(ContractStatus.PENDING);
 
         roomGateway.increaseOccupancy(room.getId());
+        Contract saved;
         try {
-            return contractMapper.toResponse(contractRepository.saveAndFlush(contract));
+            saved = contractRepository.saveAndFlush(contract);
         } catch (RuntimeException e) {
             roomGateway.decreaseOccupancy(room.getId());
             throw e;
         }
+        return toEnrichedResponse(saved);
     }
 
     @Override
@@ -85,9 +92,7 @@ public class ContractServiceImpl implements ContractService {
         if (callerStudentId != null && !callerStudentId.equals(contract.getStudentId())) {
             throw new BusinessException("Access denied", HttpStatus.FORBIDDEN);
         }
-        ContractResponse response = contractMapper.toResponse(contract);
-        enrich(List.of(response));
-        return response;
+        return toEnrichedResponse(contract);
     }
 
     @Override
@@ -107,7 +112,7 @@ public class ContractServiceImpl implements ContractService {
     public ContractResponse approve(Long id) {
         Contract contract = findOrThrow(id);
         contract.setStatus(ContractStateFactory.of(contract.getStatus()).approve());
-        return contractMapper.toResponse(contractRepository.save(contract));
+        return toEnrichedResponse(contractRepository.save(contract));
     }
 
     @Override
@@ -118,7 +123,7 @@ public class ContractServiceImpl implements ContractService {
         ContractStatus next = current.terminate();
         releaseRoomSlot(contract, current);
         contract.setStatus(next);
-        return contractMapper.toResponse(contractRepository.save(contract));
+        return toEnrichedResponse(contractRepository.save(contract));
     }
 
     @Override
@@ -129,7 +134,35 @@ public class ContractServiceImpl implements ContractService {
         ContractStatus next = current.expire();
         releaseRoomSlot(contract, current);
         contract.setStatus(next);
-        return contractMapper.toResponse(contractRepository.save(contract));
+        return toEnrichedResponse(contractRepository.save(contract));
+    }
+
+    @Override
+    public boolean hasOpenContract(Long studentId) {
+        return contractRepository.existsByStudentIdAndStatusIn(studentId, OPEN_STATUSES);
+    }
+
+    @Override
+    public long countBillableInRoom(Long roomId, int month, int year) {
+        YearMonth period = YearMonth.of(year, month);
+        return contractRepository.countByRoomIdAndStatusInAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+                roomId, BILLABLE_STATUSES, period.atEndOfMonth(), period.atDay(1));
+    }
+
+    @Override
+    public List<Long> findEndedActiveContractIds() {
+        return findEndedIds(ContractStatus.ACTIVE);
+    }
+
+    @Override
+    public List<Long> findEndedPendingContractIds() {
+        return findEndedIds(ContractStatus.PENDING);
+    }
+
+    private List<Long> findEndedIds(ContractStatus status) {
+        return contractRepository.findByStatusAndEndDateBefore(status, LocalDate.now()).stream()
+                .map(Contract::getId)
+                .toList();
     }
 
     private Long resolveCallerStudentId(Long userId, String role) {
@@ -140,6 +173,12 @@ public class ContractServiceImpl implements ContractService {
             throw new BusinessException("Access denied", HttpStatus.FORBIDDEN);
         }
         return studentGateway.getCurrentStudent(userId).getId();
+    }
+
+    private ContractResponse toEnrichedResponse(Contract contract) {
+        ContractResponse response = contractMapper.toResponse(contract);
+        enrich(List.of(response));
+        return response;
     }
 
     private void enrich(List<ContractResponse> responses) {

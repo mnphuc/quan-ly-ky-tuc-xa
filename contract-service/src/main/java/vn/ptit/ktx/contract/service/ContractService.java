@@ -1,5 +1,6 @@
 package vn.ptit.ktx.contract.service;
 
+import java.util.List;
 import org.springframework.data.domain.Pageable;
 import vn.ptit.ktx.common.dto.PageResponse;
 import vn.ptit.ktx.contract.dto.request.ContractRequest;
@@ -20,4 +21,12 @@ public interface ContractService {
     ContractResponse terminate(Long id);
 
     ContractResponse expire(Long id);
+
+    boolean hasOpenContract(Long studentId);
+
+    long countBillableInRoom(Long roomId, int month, int year);
+
+    List<Long> findEndedActiveContractIds();
+
+    List<Long> findEndedPendingContractIds();
 }

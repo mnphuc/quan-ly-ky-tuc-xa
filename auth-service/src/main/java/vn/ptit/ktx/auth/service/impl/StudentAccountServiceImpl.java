@@ -31,6 +31,14 @@ public class StudentAccountServiceImpl implements StudentAccountService {
 
     @Override
     @Transactional
+    public void deleteAccount(Long userId) {
+        userRepository.findById(userId)
+                .filter(user -> user.getRole() == Role.STUDENT)
+                .ifPresent(userRepository::delete);
+    }
+
+    @Override
+    @Transactional
     public List<StudentAccountResult> createAccounts(List<StudentAccountRequest> requests) {
         List<String> usernames = requests.stream().map(r -> r.getStudentCode().trim()).toList();
         List<String> emails = requests.stream().map(r -> normalizeEmail(r.getEmail())).toList();

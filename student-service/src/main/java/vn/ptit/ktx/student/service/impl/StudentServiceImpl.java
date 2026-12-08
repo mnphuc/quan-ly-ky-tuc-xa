@@ -11,6 +11,7 @@ import vn.ptit.ktx.common.dto.PageResponse;
 import vn.ptit.ktx.common.exception.BusinessException;
 import vn.ptit.ktx.common.exception.ResourceNotFoundException;
 import vn.ptit.ktx.student.client.AuthGateway;
+import vn.ptit.ktx.student.client.ContractGateway;
 import vn.ptit.ktx.student.client.dto.StudentAccountRequest;
 import vn.ptit.ktx.student.client.dto.StudentAccountResult;
 import vn.ptit.ktx.student.dto.request.StudentRequest;
@@ -31,6 +32,7 @@ public class StudentServiceImpl implements StudentService {
     private final StudentRepository studentRepository;
     private final StudentMapper studentMapper;
     private final AuthGateway authGateway;
+    private final ContractGateway contractGateway;
 
     @Override
     @Transactional
@@ -104,7 +106,17 @@ public class StudentServiceImpl implements StudentService {
     @Override
     @Transactional
     public void delete(Long id) {
-        studentRepository.delete(findOrThrow(id));
+        Student student = findOrThrow(id);
+        if (contractGateway.hasOpenContract(student.getId())) {
+            throw new BusinessException(
+                    "Student still has a pending or active contract; terminate it before deleting",
+                    HttpStatus.CONFLICT);
+        }
+        studentRepository.delete(student);
+        studentRepository.flush();
+        if (student.getUserId() != null) {
+            authGateway.deleteAccount(student.getUserId());
+        }
     }
 
     private Student findOrThrow(Long id) {

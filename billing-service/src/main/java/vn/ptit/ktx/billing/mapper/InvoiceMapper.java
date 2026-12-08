@@ -20,6 +20,7 @@ public class InvoiceMapper {
                 .electricityFee(invoice.getElectricityFee())
                 .waterFee(invoice.getWaterFee())
                 .serviceFee(invoice.getServiceFee())
+                .sharedBy(invoice.getSharedBy())
                 .totalAmount(invoice.getTotalAmount())
                 .status(invoice.getStatus().name())
                 .dueDate(invoice.getDueDate())

@@ -32,6 +32,14 @@ public class AuthGateway {
         }
     }
 
+    public void deleteAccount(Long userId) {
+        try {
+            authClient.deleteStudentAccount(userId);
+        } catch (FeignException e) {
+            throw new BusinessException("Auth service is unavailable", HttpStatus.SERVICE_UNAVAILABLE);
+        }
+    }
+
     public List<StudentAccountResult> createAccounts(List<StudentAccountRequest> requests) {
         List<StudentAccountResult> results = new ArrayList<>(requests.size());
         for (int from = 0; from < requests.size(); from += CHUNK_SIZE) {

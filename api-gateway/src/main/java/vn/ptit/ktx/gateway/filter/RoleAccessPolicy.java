@@ -18,7 +18,9 @@ public class RoleAccessPolicy {
 
     private static final List<Rule> INTERNAL_ONLY = List.of(
             rule(HttpMethod.PUT, "/api/rooms/*/occupancy/**"),
-            rule(HttpMethod.POST, "/api/auth/internal/**"));
+            rule(HttpMethod.POST, "/api/auth/internal/**"),
+            rule(HttpMethod.DELETE, "/api/auth/internal/**"),
+            rule(HttpMethod.GET, "/api/contracts/internal/**"));
 
     private static final List<Rule> STUDENT_ALLOWED = List.of(
             rule(HttpMethod.GET, "/api/auth/me"),
@@ -30,7 +32,6 @@ public class RoleAccessPolicy {
             rule(HttpMethod.GET, "/api/contracts/*/signed-document"),
             rule(HttpMethod.GET, "/api/invoices"),
             rule(HttpMethod.GET, "/api/invoices/*"),
-            rule(HttpMethod.POST, "/api/invoices/*/pay"),
             rule(HttpMethod.GET, "/api/utility-readings/**"));
 
     public boolean isAllowed(String role, HttpMethod method, String path) {

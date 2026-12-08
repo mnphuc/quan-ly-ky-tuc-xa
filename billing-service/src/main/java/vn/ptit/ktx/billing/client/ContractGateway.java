@@ -23,4 +23,13 @@ public class ContractGateway {
             throw new BusinessException("Contract service is unavailable", HttpStatus.SERVICE_UNAVAILABLE);
         }
     }
+
+    public long countBillableInRoom(Long roomId, int month, int year) {
+        try {
+            Long count = contractClient.countBillableInRoom(roomId, month, year).getData();
+            return count == null ? 0 : count;
+        } catch (FeignException e) {
+            throw new BusinessException("Contract service is unavailable", HttpStatus.SERVICE_UNAVAILABLE);
+        }
+    }
 }

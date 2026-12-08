@@ -1,6 +1,7 @@
 package vn.ptit.ktx.billing.service.impl;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -45,6 +46,8 @@ import vn.ptit.ktx.common.security.SecurityHeaders;
 @Transactional(readOnly = true)
 public class InvoiceServiceImpl implements InvoiceService {
 
+    private static final Set<String> BILLABLE_STATUSES = Set.of("ACTIVE", "EXPIRED");
+
     private final InvoiceRepository invoiceRepository;
     private final UtilityReadingRepository utilityReadingRepository;
     private final ContractGateway contractGateway;
@@ -58,8 +61,14 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Transactional
     public InvoiceResponse generate(GenerateInvoiceRequest request) {
         ContractInfo contract = contractGateway.getContract(request.getContractId());
-        if (!"ACTIVE".equals(contract.getStatus())) {
-            throw new BusinessException("Invoices can only be generated for active contracts", HttpStatus.CONFLICT);
+        if (!BILLABLE_STATUSES.contains(contract.getStatus())) {
+            throw new BusinessException(
+                    "Invoices can only be generated for active or expired contracts", HttpStatus.CONFLICT);
+        }
+        YearMonth period = YearMonth.of(request.getYear(), request.getMonth());
+        if (contract.getStartDate().isAfter(period.atEndOfMonth())
+                || contract.getEndDate().isBefore(period.atDay(1))) {
+            throw new BusinessException("The billing period is outside the contract term", HttpStatus.CONFLICT);
         }
         if (invoiceRepository.existsByContractIdAndMonthAndYear(
                 contract.getId(), request.getMonth(), request.getYear())) {
@@ -70,10 +79,13 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .orElseThrow(() -> new BusinessException(
                         "Utility reading for this room and period has not been recorded"));
 
+        int sharedBy = (int) Math.max(1, contractGateway.countBillableInRoom(
+                contract.getRoomId(), request.getMonth(), request.getYear()));
         BigDecimal roomFee = contract.getMonthlyFee();
-        BigDecimal electricityFee = feeStrategyFactory.getStrategy(FeeType.ELECTRICITY)
-                .calculate(reading.electricityUsage());
-        BigDecimal waterFee = feeStrategyFactory.getStrategy(FeeType.WATER).calculate(reading.waterUsage());
+        BigDecimal electricityFee = share(feeStrategyFactory.getStrategy(FeeType.ELECTRICITY)
+                .calculate(reading.electricityUsage()), sharedBy);
+        BigDecimal waterFee = share(
+                feeStrategyFactory.getStrategy(FeeType.WATER).calculate(reading.waterUsage()), sharedBy);
         BigDecimal serviceFee = feeStrategyFactory.getStrategy(FeeType.SERVICE).calculate(BigDecimal.ONE);
 
         Invoice invoice = new Invoice();
@@ -87,12 +99,13 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoice.setElectricityFee(electricityFee);
         invoice.setWaterFee(waterFee);
         invoice.setServiceFee(serviceFee);
+        invoice.setSharedBy(sharedBy);
         invoice.setTotalAmount(roomFee.add(electricityFee).add(waterFee).add(serviceFee));
         invoice.setStatus(InvoiceStatus.UNPAID);
         invoice.setDueDate(YearMonth.of(request.getYear(), request.getMonth())
                 .atEndOfMonth()
                 .plusDays(properties.getDueDaysAfterMonthEnd()));
-        return invoiceMapper.toResponse(invoiceRepository.save(invoice));
+        return toEnrichedResponse(invoiceRepository.save(invoice));
     }
 
     @Override
@@ -100,9 +113,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         Long callerStudentId = resolveCallerStudentId(userId, role);
         Invoice invoice = findOrThrow(id);
         ensureOwnedBy(callerStudentId, invoice);
-        InvoiceResponse response = invoiceMapper.toResponse(invoice);
-        enrich(List.of(response));
-        return response;
+        return toEnrichedResponse(invoice);
     }
 
     @Override
@@ -122,16 +133,14 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     @Transactional
-    public InvoiceResponse pay(Long userId, String role, Long id) {
-        Long callerStudentId = resolveCallerStudentId(userId, role);
+    public InvoiceResponse pay(Long id) {
         Invoice invoice = findOrThrow(id);
-        ensureOwnedBy(callerStudentId, invoice);
         if (invoice.getStatus() == InvoiceStatus.PAID) {
             throw new BusinessException("Invoice has already been paid", HttpStatus.CONFLICT);
         }
         invoice.setStatus(InvoiceStatus.PAID);
         invoice.setPaidAt(LocalDateTime.now());
-        return invoiceMapper.toResponse(invoiceRepository.save(invoice));
+        return toEnrichedResponse(invoiceRepository.save(invoice));
     }
 
     @Override
@@ -139,6 +148,10 @@ public class InvoiceServiceImpl implements InvoiceService {
     public int markOverdueInvoices() {
         return invoiceRepository.transitionOverdue(
                 InvoiceStatus.UNPAID, InvoiceStatus.OVERDUE, LocalDate.now(), LocalDateTime.now());
+    }
+
+    private static BigDecimal share(BigDecimal roomAmount, int sharedBy) {
+        return roomAmount.divide(BigDecimal.valueOf(sharedBy), 2, RoundingMode.HALF_UP);
     }
 
     private Long resolveCallerStudentId(Long userId, String role) {
@@ -155,6 +168,12 @@ public class InvoiceServiceImpl implements InvoiceService {
         if (callerStudentId != null && !callerStudentId.equals(invoice.getStudentId())) {
             throw new BusinessException("Access denied", HttpStatus.FORBIDDEN);
         }
+    }
+
+    private InvoiceResponse toEnrichedResponse(Invoice invoice) {
+        InvoiceResponse response = invoiceMapper.toResponse(invoice);
+        enrich(List.of(response));
+        return response;
     }
 
     private void enrich(List<InvoiceResponse> responses) {

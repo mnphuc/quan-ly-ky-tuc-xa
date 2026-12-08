@@ -16,7 +16,7 @@ public interface InvoiceService {
             Long userId, String role, Long contractId, Long studentId, Long roomId, InvoiceStatus status, Integer month, Integer year,
             Pageable pageable);
 
-    InvoiceResponse pay(Long userId, String role, Long id);
+    InvoiceResponse pay(Long id);
 
     int markOverdueInvoices();
 }

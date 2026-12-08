@@ -60,10 +60,7 @@ public class InvoiceController {
     }
 
     @PostMapping("/{id}/pay")
-    public ApiResponse<InvoiceResponse> pay(
-            @RequestHeader(value = SecurityHeaders.USER_ID, required = false) Long userId,
-            @RequestHeader(value = SecurityHeaders.USER_ROLE, required = false) String role,
-            @PathVariable Long id) {
-        return ApiResponse.ok("Invoice paid", invoiceService.pay(userId, role, id));
+    public ApiResponse<InvoiceResponse> pay(@PathVariable Long id) {
+        return ApiResponse.ok("Invoice paid", invoiceService.pay(id));
     }
 }
