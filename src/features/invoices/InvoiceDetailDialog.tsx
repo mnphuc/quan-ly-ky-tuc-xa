@@ -50,8 +50,14 @@ export function InvoiceDetailDialog({
               <Row label="Tiền nước" value={formatCurrency(invoice.waterFee)} />
               {(invoice.sharedBy ?? 1) > 1 && (
                 <Row
-                  label="Điện nước chia đều cho"
+                  label="Điện nước chia cho"
                   value={`${invoice.sharedBy} người cùng phòng`}
+                />
+              )}
+              {invoice.daysStayed != null && invoice.periodDays != null && (
+                <Row
+                  label="Số ngày ở trong kỳ"
+                  value={`${invoice.daysStayed}/${invoice.periodDays} ngày`}
                 />
               )}
               <Row label="Phí dịch vụ" value={formatCurrency(invoice.serviceFee)} />
