@@ -127,7 +127,7 @@ test.describe('Admin - Quản lý hóa đơn', () => {
     await api.generateInvoice(contract, reading(0, 20, 0, 2))
     await openCreate(page)
     await chooseOption(page, form(page).locator('#contractId'), contractLabel(contract, student, room))
-    await fillReadings(page, { eOld: 20, eNew: 40, wOld: 2, wNew: 4 })
+    await fillReadings(page, { eOld: 0, eNew: 20, wOld: 0, wNew: 2 })
     await submit(page)
 
     await expectToast(page, 'Invoice already exists for this contract and period')

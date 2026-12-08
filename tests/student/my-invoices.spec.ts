@@ -1,7 +1,8 @@
 import { expect, studentTest as test } from '../../fixtures'
 import type { KtxApi, StudentAccount } from '../../utils/api'
 import { SERVICE_FEE, WATER_PRICE, electricityFee, vnd } from '../../utils/data'
-import { confirm, dialog, expectToast, rowAction, rowActionItems, tableRow } from '../../utils/ui'
+import { env } from '../../utils/env'
+import { dialog, rowAction, rowActionItems, tableRow } from '../../utils/ui'
 
 const now = new Date()
 const MONTH = now.getMonth() + 1
@@ -59,18 +60,24 @@ test.describe('Sinh viên - Hóa đơn của tôi', () => {
     )
   })
 
-  test('[TC_SINV_04] Sinh viên tự thanh toán hóa đơn', async ({ page, api, studentAccount }) => {
+  test('[TC_SINV_04] Sinh viên không tự thanh toán, chờ cán bộ xác nhận', async ({ page, api, studentAccount }) => {
     const { invoice } = await seedInvoice(api, studentAccount)
     await page.goto('/my-invoices')
-    await rowAction(page, tableRow(page, invoice.invoiceCode), 'Thanh toán')
-    await confirm(page, 'Thanh toán hóa đơn', 'Thanh toán')
-
-    await expectToast(page, 'Thanh toán hóa đơn thành công')
-    await expect(tableRow(page, invoice.invoiceCode)).toContainText('Đã thanh toán')
+    await expect(page.getByText('Vui lòng thanh toán tại văn phòng KTX')).toBeVisible()
     await tableRow(page, invoice.invoiceCode).getByRole('button', { name: 'Thao tác' }).click()
+    await expect(rowActionItems(page).filter({ hasText: 'Xem chi tiết' })).toHaveCount(1)
     await expect(rowActionItems(page).filter({ hasText: 'Thanh toán' })).toHaveCount(0)
-    const paid = (await api.listInvoices({ contractId: invoice.contractId })).content[0]
-    expect(paid.status).toBe('PAID')
+    await page.keyboard.press('Escape')
+
+    const response = await page.request.post(`${env.apiUrl}/invoices/${invoice.id}/pay`, {
+      headers: { Authorization: `Bearer ${studentAccount.token}` },
+    })
+    expect(response.status()).toBe(403)
+    expect((await api.listInvoices({ contractId: invoice.contractId })).content[0].status).toBe('UNPAID')
+
+    await api.payInvoice(invoice.id)
+    await page.reload()
+    await expect(tableRow(page, invoice.invoiceCode)).toContainText('Đã thanh toán')
   })
 
   test('[TC_SINV_05] Chỉ thấy hóa đơn của chính mình', async ({ page, api, studentAccount }) => {

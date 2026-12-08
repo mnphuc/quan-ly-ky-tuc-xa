@@ -109,7 +109,7 @@ test.describe('Admin - Nhập sinh viên từ Excel', () => {
       [`${prefix}3`, 'Giới Tính Sai', 'Không rõ', null, null, null, null, null, null],
       [`${prefix}4`, 'Email Sai', 'Nữ', null, null, 'email-sai', null, null, null],
       [`${prefix}1`, 'Trùng Mã Trong File', 'Nam', null, null, null, null, null, null],
-      [existing.studentCode, 'Trùng Mã Hệ Thống', 'Nam', null, null, null, null, null, null],
+      [existing.studentCode, 'Trùng Mã Hệ Thống', 'Nam', null, null, `${prefix.toLowerCase()}.dup@ktx.test`, null, null, null],
     ])
     const modal = await openImport(page)
     await modal.locator('#student-import-file').setInputFiles(file)
