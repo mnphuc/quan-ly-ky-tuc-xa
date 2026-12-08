@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { CreditCard, Eye } from 'lucide-react'
-import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { Eye } from 'lucide-react'
 import { DataTable, type Column } from '@/components/common/DataTable'
 import { RowActions } from '@/components/common/RowActions'
 import { StatusBadge } from '@/components/common/StatusBadge'
@@ -11,7 +10,6 @@ import {
 } from '@/lib/format'
 import type { Invoice, PageResponse } from '@/types'
 import { InvoiceDetailDialog } from './InvoiceDetailDialog'
-import { usePayInvoice } from './hooks'
 
 interface InvoiceTableProps {
   data: PageResponse<Invoice> | undefined
@@ -27,8 +25,6 @@ export function InvoiceTable({
   onPageChange,
 }: InvoiceTableProps) {
   const [viewing, setViewing] = useState<Invoice | null>(null)
-  const [paying, setPaying] = useState<Invoice | null>(null)
-  const payMutation = usePayInvoice(() => setPaying(null))
 
   const columns: Column<Invoice>[] = [
     {
@@ -73,12 +69,6 @@ export function InvoiceTable({
               icon: <Eye />,
               onSelect: () => setViewing(row),
             },
-            {
-              label: 'Thanh toán',
-              icon: <CreditCard />,
-              hidden: row.status === 'PAID',
-              onSelect: () => setPaying(row),
-            },
           ]}
         />
       ),
@@ -101,15 +91,6 @@ export function InvoiceTable({
       <InvoiceDetailDialog
         invoice={viewing}
         onOpenChange={(open) => !open && setViewing(null)}
-      />
-      <ConfirmDialog
-        open={paying !== null}
-        onOpenChange={(open) => !open && setPaying(null)}
-        title="Thanh toán hóa đơn"
-        description={`Xác nhận thanh toán hóa đơn ${paying?.invoiceCode ?? ''} với số tiền ${formatCurrency(paying?.totalAmount)}?`}
-        confirmLabel="Thanh toán"
-        loading={payMutation.isPending}
-        onConfirm={() => paying && payMutation.mutate(paying.id)}
       />
     </>
   )

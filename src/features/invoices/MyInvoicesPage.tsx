@@ -21,7 +21,7 @@ export default function MyInvoicesPage() {
     <>
       <PageHeader
         title="Hóa đơn của tôi"
-        description="Danh sách hóa đơn tiền phòng, điện, nước của bạn"
+        description="Danh sách hóa đơn tiền phòng, điện, nước của bạn. Vui lòng thanh toán tại văn phòng KTX, hóa đơn sẽ được cập nhật sau khi cán bộ xác nhận."
       />
       {student.isError ? (
         <StudentProfileNotice error={student.error} />
