@@ -33,6 +33,38 @@ export function useSaveStudent(onDone: () => void) {
   })
 }
 
+export function useImportStudents() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (file: File) => studentsApi.importExcel(file),
+    onSuccess: (result) => {
+      if (result.successCount > 0) {
+        toast.success(`Đã nhập ${result.successCount} sinh viên`)
+        queryClient.invalidateQueries({ queryKey: ['students'] })
+      }
+      if (result.failedCount > 0) {
+        toast.warning(`${result.failedCount} dòng không hợp lệ`)
+      }
+    },
+    onError: (error) => toast.error(getErrorMessage(error)),
+  })
+}
+
+export function useDownloadImportTemplate() {
+  return useMutation({
+    mutationFn: () => studentsApi.downloadImportTemplate(),
+    onSuccess: (blob) => {
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'mau-import-sinh-vien.xlsx'
+      link.click()
+      URL.revokeObjectURL(url)
+    },
+    onError: () => toast.error('Không tải được file mẫu'),
+  })
+}
+
 export function useDeleteStudent(onDone: () => void) {
   const queryClient = useQueryClient()
   return useMutation({

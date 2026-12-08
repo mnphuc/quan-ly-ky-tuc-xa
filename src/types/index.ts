@@ -103,6 +103,19 @@ export type StudentRequest = Omit<Student, 'id' | 'userId'> & {
   userId?: number | null
 }
 
+export interface StudentImportRowError {
+  row: number
+  studentCode: string | null
+  message: string
+}
+
+export interface StudentImportResult {
+  totalRows: number
+  successCount: number
+  failedCount: number
+  errors: StudentImportRowError[]
+}
+
 export interface Building {
   id: number
   code: string

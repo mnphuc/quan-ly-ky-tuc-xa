@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { FileUp, Pencil, Plus, Trash2 } from 'lucide-react'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DataTable, type Column } from '@/components/common/DataTable'
 import { PageHeader } from '@/components/common/PageHeader'
@@ -11,12 +11,14 @@ import { GENDER_LABELS, PAGE_SIZE } from '@/lib/constants'
 import { formatDate } from '@/lib/format'
 import type { Student } from '@/types'
 import { StudentFormDialog } from './StudentFormDialog'
+import { StudentImportDialog } from './StudentImportDialog'
 import { useDeleteStudent, useStudents } from './hooks'
 
 export default function StudentsPage() {
   const [keyword, setKeyword] = useState('')
   const [page, setPage] = useState(0)
   const [formOpen, setFormOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [editing, setEditing] = useState<Student | null>(null)
   const [deleting, setDeleting] = useState<Student | null>(null)
 
@@ -85,15 +87,21 @@ export default function StudentsPage() {
         title="Sinh viên"
         description="Quản lý hồ sơ sinh viên nội trú"
         actions={
-          <Button
-            onClick={() => {
-              setEditing(null)
-              setFormOpen(true)
-            }}
-          >
-            <Plus />
-            Thêm sinh viên
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => setImportOpen(true)}>
+              <FileUp />
+              Nhập Excel
+            </Button>
+            <Button
+              onClick={() => {
+                setEditing(null)
+                setFormOpen(true)
+              }}
+            >
+              <Plus />
+              Thêm sinh viên
+            </Button>
+          </div>
         }
       />
       <SearchInput
@@ -120,6 +128,7 @@ export default function StudentsPage() {
         onOpenChange={setFormOpen}
         student={editing}
       />
+      <StudentImportDialog open={importOpen} onOpenChange={setImportOpen} />
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
