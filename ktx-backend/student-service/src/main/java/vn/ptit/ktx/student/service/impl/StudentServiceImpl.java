@@ -15,6 +15,7 @@ import vn.ptit.ktx.student.client.ContractGateway;
 import vn.ptit.ktx.student.client.dto.StudentAccountRequest;
 import vn.ptit.ktx.student.client.dto.StudentAccountResult;
 import vn.ptit.ktx.student.dto.request.StudentRequest;
+import vn.ptit.ktx.student.dto.request.StudentUpdateRequest;
 import vn.ptit.ktx.student.dto.response.StudentResponse;
 import vn.ptit.ktx.student.entity.Student;
 import vn.ptit.ktx.student.mapper.StudentMapper;
@@ -61,16 +62,17 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     @Transactional
-    public StudentResponse update(Long id, StudentRequest request) {
+    public StudentResponse update(Long id, StudentUpdateRequest request) {
         Student student = findOrThrow(id);
-        if (studentRepository.existsByStudentCodeAndIdNot(request.getStudentCode().trim(), id)) {
+        if (request.getStudentCode() != null
+                && studentRepository.existsByStudentCodeAndIdNot(request.getStudentCode().trim(), id)) {
             throw new BusinessException("Student code already exists", HttpStatus.CONFLICT);
         }
         if (request.getUserId() != null
                 && studentRepository.existsByUserIdAndIdNot(request.getUserId(), id)) {
             throw new BusinessException("User already has a student profile", HttpStatus.CONFLICT);
         }
-        studentMapper.apply(student, request);
+        studentMapper.applyUpdate(student, request);
         return studentMapper.toResponse(studentRepository.save(student));
     }
 

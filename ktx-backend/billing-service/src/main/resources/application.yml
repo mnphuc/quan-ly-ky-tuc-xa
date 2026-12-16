@@ -33,3 +33,6 @@ billing:
   water-price-per-cubic-meter: ${BILLING_WATER_PRICE:15000}
   service-fee: ${BILLING_SERVICE_FEE:50000}
   due-days-after-month-end: ${BILLING_DUE_DAYS:15}
+
+internal:
+  secret: ${INTERNAL_SECRET:ktx-internal-dev-secret-change-me}

@@ -5,13 +5,14 @@ import java.util.List;
 import org.springframework.data.domain.Pageable;
 import vn.ptit.ktx.common.dto.PageResponse;
 import vn.ptit.ktx.student.dto.request.StudentRequest;
+import vn.ptit.ktx.student.dto.request.StudentUpdateRequest;
 import vn.ptit.ktx.student.dto.response.StudentResponse;
 
 public interface StudentService {
 
     StudentResponse create(StudentRequest request);
 
-    StudentResponse update(Long id, StudentRequest request);
+    StudentResponse update(Long id, StudentUpdateRequest request);
 
     StudentResponse getById(Long id);
 

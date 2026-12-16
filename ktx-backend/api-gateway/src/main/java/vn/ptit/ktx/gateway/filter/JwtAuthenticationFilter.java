@@ -3,6 +3,7 @@ package vn.ptit.ktx.gateway.filter;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -29,6 +30,9 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
 
     private final JwtUtil jwtUtil;
     private final RoleAccessPolicy accessPolicy;
+
+    @Value("${internal.secret}")
+    private String internalSecret;
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
@@ -58,8 +62,10 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
                 .headers(headers -> {
                     headers.remove(SecurityHeaders.USER_ID);
                     headers.remove(SecurityHeaders.USER_ROLE);
+                    headers.remove(SecurityHeaders.INTERNAL_SECRET);
                     headers.add(SecurityHeaders.USER_ID, String.valueOf(claims.userId()));
                     headers.add(SecurityHeaders.USER_ROLE, claims.role());
+                    headers.add(SecurityHeaders.INTERNAL_SECRET, internalSecret);
                 })
                 .build();
         return chain.filter(exchange.mutate().request(authenticated).build());
@@ -79,6 +85,8 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
                 .headers(headers -> {
                     headers.remove(SecurityHeaders.USER_ID);
                     headers.remove(SecurityHeaders.USER_ROLE);
+                    headers.remove(SecurityHeaders.INTERNAL_SECRET);
+                    headers.add(SecurityHeaders.INTERNAL_SECRET, internalSecret);
                 })
                 .build();
     }

@@ -25,6 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 import vn.ptit.ktx.common.dto.ApiResponse;
 import vn.ptit.ktx.common.dto.PageResponse;
 import vn.ptit.ktx.student.dto.request.StudentRequest;
+import vn.ptit.ktx.student.dto.request.StudentUpdateRequest;
 import vn.ptit.ktx.student.dto.response.StudentImportResult;
 import vn.ptit.ktx.student.dto.response.StudentResponse;
 import vn.ptit.ktx.student.service.StudentImportService;
@@ -87,7 +88,7 @@ public class StudentController {
     }
 
     @PutMapping("/{id}")
-    public ApiResponse<StudentResponse> update(@PathVariable Long id, @Valid @RequestBody StudentRequest request) {
+    public ApiResponse<StudentResponse> update(@PathVariable Long id, @Valid @RequestBody StudentUpdateRequest request) {
         return ApiResponse.ok("Updated", studentService.update(id, request));
     }
 
