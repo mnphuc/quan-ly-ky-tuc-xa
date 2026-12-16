@@ -22,13 +22,13 @@ export function AppSidebar() {
 
   return (
     <Sidebar>
-      <SidebarHeader className="border-b px-4 py-3">
-        <Link to="/" className="flex items-center gap-3">
-          <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Building className="size-5" />
+      <SidebarHeader className="h-14 shrink-0 flex-row items-center border-b px-4 py-0">
+        <Link to="/" className="flex min-w-0 items-center gap-2.5">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <Building className="size-4" />
           </div>
-          <div className="flex flex-col leading-tight">
-            <span className="text-sm font-semibold">Ký túc xá PTIT</span>
+          <div className="flex min-w-0 flex-col leading-tight">
+            <span className="truncate text-sm font-semibold">Ký túc xá PTIT</span>
             <span className="text-xs text-muted-foreground">
               Cổng sinh viên
             </span>
