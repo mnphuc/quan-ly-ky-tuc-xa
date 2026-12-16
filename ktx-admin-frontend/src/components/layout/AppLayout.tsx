@@ -1,4 +1,6 @@
+import { Suspense } from 'react'
 import { Outlet } from 'react-router'
+import { PageFallback } from '@/components/common/PageFallback'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { AppSidebar } from './AppSidebar'
 import { Header } from './Header'
@@ -20,7 +22,9 @@ export function AppLayout() {
           tabIndex={-1}
           className="flex-1 space-y-6 bg-muted/30 p-4 outline-none md:p-6"
         >
-          <Outlet />
+          <Suspense fallback={<PageFallback />}>
+            <Outlet />
+          </Suspense>
         </div>
       </SidebarInset>
     </SidebarProvider>

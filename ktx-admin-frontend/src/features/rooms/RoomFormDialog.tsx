@@ -221,7 +221,7 @@ export function RoomFormDialog({
 }: RoomFormDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-6 p-6 sm:max-w-4xl">
+      <DialogContent className="gap-6 [--dialog-p:--spacing(6)] sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>{room ? 'Cập nhật phòng' : 'Thêm phòng'}</DialogTitle>
           <DialogDescription>Nhập thông tin phòng ở.</DialogDescription>

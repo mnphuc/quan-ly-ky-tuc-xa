@@ -283,7 +283,7 @@ export function InvoiceGenerateDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-6 p-6 sm:max-w-4xl">
+      <DialogContent className="gap-6 [--dialog-p:--spacing(6)] sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>Tạo hóa đơn</DialogTitle>
           <DialogDescription>
