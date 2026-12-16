@@ -1,0 +1,810 @@
+{
+ "page": "C:\\Users\\Phuc\\Documents\\ptit\\quan-ly-ky-tuc-xa\\ktx-admin-frontend\\dist\\index.html",
+ "url": "http://127.0.0.1:5200/index.html",
+ "at": "2026-12-16T05:52:26.165Z",
+ "out": "C:\\Users\\Phuc\\Documents\\ptit\\quan-ly-ky-tuc-xa\\ktx-admin-frontend\\.taste-skill\\audit\\consistency",
+ "widths": [
+  {
+   "width": 1440,
+   "height": 900,
+   "screens": 1,
+   "held": 0,
+   "errors": [
+    "section-tile: no top-level sections (no main > *, no body > section)"
+   ],
+   "findings": [
+    {
+     "check": "no-visual",
+     "sev": "FAIL",
+     "sel": "div#root > div.flex.min-h-svh",
+     "text": "Đăng nhập Trang quản lý ký túc xá PTIT Tên đăng ",
+     "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+     "stop": 0,
+     "crop": "1440-01-no-visual.jpg",
+     "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
+    },
+    {
+     "check": "copy-headline",
+     "sev": "FAIL",
+     "sel": "(the page)",
+     "text": "",
+     "msg": "the page has no visible h1",
+     "stop": null,
+     "fix": "put the category noun in the h1 (and who it is for, or where), in 2 to 8 words"
+    },
+    {
+     "check": "copy-fact",
+     "sev": "FAIL",
+     "sel": "(the page)",
+     "text": "",
+     "msg": "the first screen holds no number, price, date, place, platform or genre",
+     "stop": null,
+     "fix": "put one hard fact from the brief on the first screen: a number, a price, a date, the place, the platforms it runs on or a game's genre; take it from the brief or remove the claim"
+    },
+    {
+     "check": "forms",
+     "sev": "FAIL",
+     "sel": "div.flex.min-h-svh > div.flex.flex-col > div:nth-of-type(2) > form.space-y-6",
+     "text": "Tên đăng nhập Mật khẩu Đăng nhập",
+     "msg": "the form sends nothing when submitted: its submit handler sends no request and opens no mail (it only changes its own text)",
+     "stop": 0,
+     "crop": "1440-02-forms.jpg",
+     "fix": "give the form an action that sends the request (an endpoint, or a mailto) and confirm it on the page"
+    },
+    {
+     "check": "focus-visible",
+     "sev": "FAIL",
+     "sel": "input#username",
+     "text": "",
+     "stop": 1,
+     "msg": "Tab stop 1, input \"\": its focus change is faint: 2.58:1 against the ground, 3:1 needed",
+     "crop": "1440-05-focus-visible.jpg",
+     "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus"
+    },
+    {
+     "check": "focus-visible",
+     "sev": "FAIL",
+     "sel": "input#password",
+     "text": "",
+     "stop": 2,
+     "msg": "Tab stop 2, input \"\": its focus change is faint: 1.73:1 against the ground, 3:1 needed",
+     "crop": "1440-06-focus-visible.jpg",
+     "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus"
+    },
+    {
+     "check": "focus-visible",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div:nth-of-type(2) > form.space-y-6 > button.inline-flex.shrink-0",
+     "text": "Đăng nhập",
+     "stop": 3,
+     "msg": "Tab stop 3, button \"Đăng nhập\": its focus change is faint: 1.86:1 against the ground, 3:1 needed",
+     "crop": "1440-07-focus-visible.jpg",
+     "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus"
+    },
+    {
+     "check": "copy-buttons",
+     "sev": "WARN",
+     "sel": "div.flex.flex-col > div:nth-of-type(2) > form.space-y-6 > button.inline-flex.shrink-0",
+     "text": "Đăng nhập",
+     "msg": "\"Đăng nhập\" does not start with a verb (book, buy, try, start, get, see...)",
+     "stop": 0,
+     "crop": "1440-03-copy-buttons.jpg",
+     "fix": "label buttons with a verb and what the visitor gets (\"Book a room\", \"Start free trial\")"
+    },
+    {
+     "check": "heading-scale",
+     "sev": "WARN",
+     "sel": "(the page)",
+     "text": "",
+     "msg": "the page has no visible h1",
+     "stop": null,
+     "fix": "size headings by level: the h1 largest, one size per level, each level below the one above"
+    },
+    {
+     "check": "moment-none",
+     "sev": "WARN",
+     "sel": "(the page)",
+     "text": "",
+     "msg": "a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+     "fix": "deal one (moments.mjs pick --page software) and mount it in its own section",
+     "stop": null
+    },
+    {
+     "check": "skip-link",
+     "sev": "WARN",
+     "sel": "input#username",
+     "text": "",
+     "msg": "the first Tab stop is \"input#username\", not a skip link: a keyboard user tabs through the whole nav on every visit",
+     "stop": null,
+     "fix": "add the starter's skip link as the header's first child: <a class=\"skip-link\" href=\"#top\">Skip to content</a>"
+    },
+    {
+     "check": "page-meta",
+     "sev": "WARN",
+     "sel": "head",
+     "text": "KTX PTIT - Quản lý",
+     "msg": "no <meta name=\"description\">: a search result and a shared link show a scrap of the page instead",
+     "stop": null,
+     "fix": "write a <title> \"Name: what it is for whom or where\" and a one-sentence description in other words (starter.html)"
+    },
+    {
+     "check": "share-meta",
+     "sev": "WARN",
+     "sel": "head",
+     "text": "",
+     "msg": "the head lacks og:title, og:description, og:image, twitter:card, theme-color: a shared link shows no picture or title of its own",
+     "stop": null,
+     "fix": "copy the head block of starter.html: og tags, twitter:card, the icon and theme-color (references/system.md, Head)"
+    },
+    {
+     "check": "form-fields",
+     "sev": "WARN",
+     "sel": "div.flex.min-h-svh > div.flex.flex-col > div:nth-of-type(2) > form.space-y-6",
+     "text": "",
+     "msg": "the form has no status line (role=\"status\"): sending, sent and errors are never read out",
+     "stop": 0,
+     "crop": "1440-04-form-fields.jpg",
+     "fix": "give each field its type, autocomplete and inputmode, never block paste or disable the button before a submit, and add the status line (references/system.md, Forms)"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root",
+     "text": "Đăng nhậpTrang quản lý ký túc xá PTITTên",
+     "msg": "the content of section 1 runs 496px from the left and 496px from the right (read from its outermost blocks: no .wrap): the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+     "rule": "SR-6 T1-margins",
+     "crop": "1440-rhythm-01-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root",
+     "text": "Đăng nhậpTrang quản lý ký túc xá PTITTên",
+     "msg": "a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure",
+     "crop": "1440-rhythm-02-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root",
+     "text": "Đăng nhậpTrang quản lý ký túc xá PTITTên",
+     "msg": "the section needs exactly one in-flow child .wrap (it has 2 in-flow children, 0 .wrap) (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure",
+     "crop": "1440-rhythm-03-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root > div.flex.min-h-svh",
+     "text": "Đăng nhậpTrang quản lý ký túc xá PTITTên",
+     "msg": "a box runs 0-1440px, outside the container lines of section 1 at 496-944px: full width is for background layers and grounds only (SR-6)",
+     "fix": "keep it inside the container lines (.wrap): full width is for background layers and grounds only",
+     "rule": "SR-6 T2-containment",
+     "crop": "1440-rhythm-04-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.grid.auto-rows-min > div.space-y-1 > div.font-heading.font-medium",
+     "text": "Đăng nhập",
+     "msg": "1 text block starts on a left line at x 659, 163px from the container's left: text starts on the container's left, or on one split line (x 693, 732, 771) (SR-6)",
+     "fix": "start the text on the container's left, or on the one split line every split shares",
+     "rule": "SR-6 T3-left-lines",
+     "crop": "1440-rhythm-05-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.grid.auto-rows-min > div.space-y-1 > div.text-sm.text-muted-foreground",
+     "text": "Trang quản lý ký túc xá PTIT",
+     "msg": "1 text block starts on a left line at x 631, 135px from the container's left: text starts on the container's left, or on one split line (x 693, 732, 771) (and 1 more like it: x 512) (SR-6)",
+     "fix": "start the text on the container's left, or on the one split line every split shares",
+     "rule": "SR-6 T3-left-lines",
+     "crop": "1440-rhythm-06-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.grid.auto-rows-min > div.space-y-1 > div.font-heading.font-medium",
+     "text": "Đăng nhập",
+     "msg": "\"Đăng nhập\" is set centred across 416px, over half the 448px container: text that wide is set left (and 1 more like it: \"Trang quản lý ký túc xá \") (SR-6)",
+     "fix": "set the text left (text-align: start)",
+     "rule": "SR-6 T4-alignment",
+     "crop": "1440-rhythm-07-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root > div.flex.min-h-svh",
+     "text": "Đăng nhậpTrang quản lý ký túc xá PTITTên",
+     "msg": "a box over half the container wide runs 0-1440px, not on the container's lines at 496-944px (SR-6)",
+     "fix": "run the picture or box from the container's left line to its right line, or put it in a row or a split",
+     "rule": "SR-6 T6-right-edges",
+     "crop": "1440-rhythm-08-container-edges.jpg"
+    }
+   ],
+   "glAsked": 0
+  },
+  {
+   "width": 1024,
+   "height": 768,
+   "screens": 1,
+   "held": 0,
+   "errors": [],
+   "findings": [
+    {
+     "check": "no-visual",
+     "sev": "FAIL",
+     "sel": "div#root > div.flex.min-h-svh",
+     "text": "Đăng nhập Trang quản lý ký túc xá PTIT Tên đăng ",
+     "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+     "stop": 0,
+     "crop": "1024-01-no-visual.jpg",
+     "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
+    },
+    {
+     "check": "heading-scale",
+     "sev": "WARN",
+     "sel": "(the page)",
+     "text": "",
+     "msg": "the page has no visible h1",
+     "stop": null,
+     "fix": "size headings by level: the h1 largest, one size per level, each level below the one above"
+    }
+   ],
+   "glAsked": 0
+  },
+  {
+   "width": 820,
+   "height": 1180,
+   "screens": 1,
+   "held": 0,
+   "errors": [],
+   "findings": [
+    {
+     "check": "no-visual",
+     "sev": "FAIL",
+     "sel": "div#root > div.flex.min-h-svh",
+     "text": "Đăng nhập Trang quản lý ký túc xá PTIT Tên đăng ",
+     "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+     "stop": 0,
+     "crop": "820-01-no-visual.jpg",
+     "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
+    },
+    {
+     "check": "heading-scale",
+     "sev": "WARN",
+     "sel": "(the page)",
+     "text": "",
+     "msg": "the page has no visible h1",
+     "stop": null,
+     "fix": "size headings by level: the h1 largest, one size per level, each level below the one above"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root",
+     "text": "Đăng nhậpTrang quản lý ký túc xá PTITTên",
+     "msg": "the content of section 1 runs 186px from the left and 186px from the right (read from its outermost blocks: no .wrap): the margin is 64-120px at 820px (one container, equal margins, 2px either way) (SR-6)",
+     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+     "rule": "SR-6 T1-margins",
+     "crop": "820-rhythm-01-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root",
+     "text": "Đăng nhậpTrang quản lý ký túc xá PTITTên",
+     "msg": "a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure",
+     "crop": "820-rhythm-02-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root",
+     "text": "Đăng nhậpTrang quản lý ký túc xá PTITTên",
+     "msg": "the section needs exactly one in-flow child .wrap (it has 2 in-flow children, 0 .wrap) (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure",
+     "crop": "820-rhythm-03-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root > div.flex.min-h-svh",
+     "text": "Đăng nhậpTrang quản lý ký túc xá PTITTên",
+     "msg": "a box runs 0-820px, outside the container lines of section 1 at 186-634px: full width is for background layers and grounds only (SR-6)",
+     "fix": "keep it inside the container lines (.wrap): full width is for background layers and grounds only",
+     "rule": "SR-6 T2-containment",
+     "crop": "820-rhythm-04-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.grid.auto-rows-min > div.space-y-1 > div.font-heading.font-medium",
+     "text": "Đăng nhập",
+     "msg": "1 text block starts on a left line at x 349, 163px from the container's left: text starts on the container's left, or on one split line (x 383, 422, 461) (SR-6)",
+     "fix": "start the text on the container's left, or on the one split line every split shares",
+     "rule": "SR-6 T3-left-lines",
+     "crop": "820-rhythm-05-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.grid.auto-rows-min > div.space-y-1 > div.text-sm.text-muted-foreground",
+     "text": "Trang quản lý ký túc xá PTIT",
+     "msg": "1 text block starts on a left line at x 321, 135px from the container's left: text starts on the container's left, or on one split line (x 383, 422, 461) (and 1 more like it: x 202) (SR-6)",
+     "fix": "start the text on the container's left, or on the one split line every split shares",
+     "rule": "SR-6 T3-left-lines",
+     "crop": "820-rhythm-06-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.grid.auto-rows-min > div.space-y-1 > div.font-heading.font-medium",
+     "text": "Đăng nhập",
+     "msg": "\"Đăng nhập\" is set centred across 416px, over half the 448px container: text that wide is set left (and 1 more like it: \"Trang quản lý ký túc xá \") (SR-6)",
+     "fix": "set the text left (text-align: start)",
+     "rule": "SR-6 T4-alignment",
+     "crop": "820-rhythm-07-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root > div.flex.min-h-svh",
+     "text": "Đăng nhậpTrang quản lý ký túc xá PTITTên",
+     "msg": "a box over half the container wide runs 0-820px, not on the container's lines at 186-634px (SR-6)",
+     "fix": "run the picture or box from the container's left line to its right line, or put it in a row or a split",
+     "rule": "SR-6 T6-right-edges",
+     "crop": "820-rhythm-08-container-edges.jpg"
+    }
+   ],
+   "glAsked": 0
+  },
+  {
+   "width": 768,
+   "height": 1024,
+   "screens": 1,
+   "held": 0,
+   "errors": [],
+   "findings": [
+    {
+     "check": "no-visual",
+     "sev": "FAIL",
+     "sel": "div#root > div.flex.min-h-svh",
+     "text": "Đăng nhập Trang quản lý ký túc xá PTIT Tên đăng ",
+     "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+     "stop": 0,
+     "crop": "768-01-no-visual.jpg",
+     "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
+    },
+    {
+     "check": "heading-scale",
+     "sev": "WARN",
+     "sel": "(the page)",
+     "text": "",
+     "msg": "the page has no visible h1",
+     "stop": null,
+     "fix": "size headings by level: the h1 largest, one size per level, each level below the one above"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root",
+     "text": "Đăng nhậpTrang quản lý ký túc xá PTITTên",
+     "msg": "the content of section 1 runs 160px from the left and 160px from the right (read from its outermost blocks: no .wrap): the margin is 64-120px at 768px (one container, equal margins, 2px either way) (SR-6)",
+     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+     "rule": "SR-6 T1-margins",
+     "crop": "768-rhythm-01-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root",
+     "text": "Đăng nhậpTrang quản lý ký túc xá PTITTên",
+     "msg": "a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure",
+     "crop": "768-rhythm-02-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root",
+     "text": "Đăng nhậpTrang quản lý ký túc xá PTITTên",
+     "msg": "the section needs exactly one in-flow child .wrap (it has 2 in-flow children, 0 .wrap) (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure",
+     "crop": "768-rhythm-03-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root > div.flex.min-h-svh",
+     "text": "Đăng nhậpTrang quản lý ký túc xá PTITTên",
+     "msg": "a box runs 0-768px, outside the container lines of section 1 at 160-608px: full width is for background layers and grounds only (SR-6)",
+     "fix": "keep it inside the container lines (.wrap): full width is for background layers and grounds only",
+     "rule": "SR-6 T2-containment",
+     "crop": "768-rhythm-04-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.grid.auto-rows-min > div.space-y-1 > div.font-heading.font-medium",
+     "text": "Đăng nhập",
+     "msg": "1 text block starts on a left line at x 323, 163px from the container's left: text starts on the container's left, or on one split line (x 357, 396, 435) (SR-6)",
+     "fix": "start the text on the container's left, or on the one split line every split shares",
+     "rule": "SR-6 T3-left-lines",
+     "crop": "768-rhythm-05-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.grid.auto-rows-min > div.space-y-1 > div.text-sm.text-muted-foreground",
+     "text": "Trang quản lý ký túc xá PTIT",
+     "msg": "1 text block starts on a left line at x 295, 135px from the container's left: text starts on the container's left, or on one split line (x 357, 396, 435) (and 1 more like it: x 176) (SR-6)",
+     "fix": "start the text on the container's left, or on the one split line every split shares",
+     "rule": "SR-6 T3-left-lines",
+     "crop": "768-rhythm-06-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.grid.auto-rows-min > div.space-y-1 > div.font-heading.font-medium",
+     "text": "Đăng nhập",
+     "msg": "\"Đăng nhập\" is set centred across 416px, over half the 448px container: text that wide is set left (and 1 more like it: \"Trang quản lý ký túc xá \") (SR-6)",
+     "fix": "set the text left (text-align: start)",
+     "rule": "SR-6 T4-alignment",
+     "crop": "768-rhythm-07-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root > div.flex.min-h-svh",
+     "text": "Đăng nhậpTrang quản lý ký túc xá PTITTên",
+     "msg": "a box over half the container wide runs 0-768px, not on the container's lines at 160-608px (SR-6)",
+     "fix": "run the picture or box from the container's left line to its right line, or put it in a row or a split",
+     "rule": "SR-6 T6-right-edges",
+     "crop": "768-rhythm-08-container-edges.jpg"
+    }
+   ],
+   "glAsked": 0
+  },
+  {
+   "width": 390,
+   "height": 844,
+   "screens": 1,
+   "held": 0,
+   "errors": [
+    "section-tile: no top-level sections (no main > *, no body > section)"
+   ],
+   "findings": [
+    {
+     "check": "no-visual",
+     "sev": "FAIL",
+     "sel": "div#root > div.flex.min-h-svh",
+     "text": "Đăng nhập Trang quản lý ký túc xá PTIT Tên đăng ",
+     "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+     "stop": 0,
+     "crop": "390-01-no-visual.jpg",
+     "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
+    },
+    {
+     "check": "tap-size",
+     "sev": "WARN",
+     "sel": "input#username",
+     "text": "",
+     "msg": "a 326x32px tap target (and 1 more like it on this screen): under the 44px a phone needs",
+     "stop": 0,
+     "crop": "390-02-tap-size.jpg",
+     "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+    },
+    {
+     "check": "tap-size",
+     "sev": "WARN",
+     "sel": "div.flex.flex-col > div:nth-of-type(2) > form.space-y-6 > button.inline-flex.shrink-0",
+     "text": "Đăng nhập",
+     "msg": "a 326x32px tap target: under the 44px a phone needs",
+     "stop": 0,
+     "crop": "390-03-tap-size.jpg",
+     "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+    },
+    {
+     "check": "heading-scale",
+     "sev": "WARN",
+     "sel": "(the page)",
+     "text": "",
+     "msg": "the page has no visible h1",
+     "stop": null,
+     "fix": "size headings by level: the h1 largest, one size per level, each level below the one above"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root",
+     "text": "Đăng nhậpTrang quản lý ký túc xá PTITTên",
+     "msg": "a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure",
+     "crop": "390-rhythm-01-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root",
+     "text": "Đăng nhậpTrang quản lý ký túc xá PTITTên",
+     "msg": "the section needs exactly one in-flow child .wrap (it has 2 in-flow children, 0 .wrap) (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure",
+     "crop": "390-rhythm-02-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root > div.flex.min-h-svh",
+     "text": "Đăng nhậpTrang quản lý ký túc xá PTITTên",
+     "msg": "a box runs 0-390px, outside the container lines of section 1 at 16-374px: full width is for background layers and grounds only (SR-6)",
+     "fix": "keep it inside the container lines (.wrap): full width is for background layers and grounds only",
+     "rule": "SR-6 T2-containment",
+     "crop": "390-rhythm-03-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.grid.auto-rows-min > div.space-y-1 > div.font-heading.font-medium",
+     "text": "Đăng nhập",
+     "msg": "1 text block starts on a left line at x 134, 118px from the container's left: text starts on the container's left, or on one split line (x 175, 207, 239) (SR-6)",
+     "fix": "start the text on the container's left, or on the one split line every split shares",
+     "rule": "SR-6 T3-left-lines",
+     "crop": "390-rhythm-04-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.grid.auto-rows-min > div.space-y-1 > div.text-sm.text-muted-foreground",
+     "text": "Trang quản lý ký túc xá PTIT",
+     "msg": "1 text block starts on a left line at x 106, 90px from the container's left: text starts on the container's left, or on one split line (x 175, 207, 239) (and 1 more like it: x 32) (SR-6)",
+     "fix": "start the text on the container's left, or on the one split line every split shares",
+     "rule": "SR-6 T3-left-lines",
+     "crop": "390-rhythm-05-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.grid.auto-rows-min > div.space-y-1 > div.font-heading.font-medium",
+     "text": "Đăng nhập",
+     "msg": "\"Đăng nhập\" is set centred across 326px, over half the 358px container: text that wide is set left (SR-6)",
+     "fix": "set the text left (text-align: start)",
+     "rule": "SR-6 T4-alignment",
+     "crop": "390-rhythm-06-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div.flex.flex-col > div.grid.auto-rows-min > div.space-y-1 > div.text-sm.text-muted-foreground",
+     "text": "Trang quản lý ký túc xá PTIT",
+     "msg": "\"Trang quản lý ký túc xá PTIT\" is set centred across 326px, over half the 358px container: text that wide is set left (SR-6)",
+     "fix": "set the text left (text-align: start)",
+     "rule": "SR-6 T4-alignment",
+     "crop": "390-rhythm-07-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "div#root > div.flex.min-h-svh",
+     "text": "Đăng nhậpTrang quản lý ký túc xá PTITTên",
+     "msg": "a box over half the container wide runs 0-390px, not on the container's lines at 16-374px (SR-6)",
+     "fix": "run the picture or box from the container's left line to its right line, or put it in a row or a split",
+     "rule": "SR-6 T6-right-edges",
+     "crop": "390-rhythm-08-container-edges.jpg"
+    }
+   ],
+   "glAsked": 0
+  }
+ ],
+ "shaders": 0,
+ "reduced": {
+  "screens": 1,
+  "notRead": 0
+ },
+ "hidden": {
+  "screens": 2
+ },
+ "slow": {
+  "stops": 1,
+  "late": 0
+ },
+ "sweep": {
+  "widths": [
+   1280,
+   1152,
+   896
+  ],
+  "errors": [],
+  "findings": []
+ },
+ "narrow": {
+  "width": 320,
+  "height": 640,
+  "errors": [],
+  "findings": [
+   {
+    "check": "tap-size",
+    "sev": "WARN",
+    "sel": "input#username",
+    "text": "",
+    "msg": "a 256x32px tap target (and 1 more like it on this screen): under the 44px a phone needs",
+    "crop": "narrow-320-01-tap-size.jpg",
+    "width": 320,
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+   },
+   {
+    "check": "tap-size",
+    "sev": "WARN",
+    "sel": "div.flex.flex-col > div:nth-of-type(2) > form.space-y-6 > button.inline-flex.shrink-0",
+    "text": "Đăng nhập",
+    "msg": "a 256x32px tap target: under the 44px a phone needs",
+    "crop": "narrow-320-02-tap-size.jpg",
+    "width": 320,
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
+   }
+  ]
+ },
+ "counts": {
+  "FAIL": 43,
+  "WARN": 15
+ },
+ "checks": {
+  "assets": "PASS",
+  "shader-lint": "PASS",
+  "gl-fallback": "PASS",
+  "empty-visual": "PASS",
+  "hero-fill": "PASS",
+  "flush": "PASS",
+  "placeholder": "PASS",
+  "sample-label": "PASS",
+  "caption": "PASS",
+  "credit-wall": "PASS",
+  "nav": "PASS",
+  "nav-covers": "PASS",
+  "spill": "PASS",
+  "off-viewport": "PASS",
+  "fold-card": "PASS",
+  "hover-spill": "PASS",
+  "overlap-text": "PASS",
+  "collide": "PASS",
+  "tap-size": "WARN",
+  "row-gap": "PASS",
+  "cut-text": "PASS",
+  "fold-cut": "PASS",
+  "marquee": "PASS",
+  "scroll-linked": "PASS",
+  "scroll-reveal": "PASS",
+  "pinned": "PASS",
+  "loop-pause": "PASS",
+  "reduced-motion": "PASS",
+  "hidden-content": "PASS",
+  "webgl": "PASS",
+  "no-visual": "FAIL",
+  "text-only": "PASS",
+  "card-visual": "PASS",
+  "hidden-visual": "PASS",
+  "card-family": "PASS",
+  "card-layout": "PASS",
+  "nesting": "PASS",
+  "effect-repeat": "PASS",
+  "ui-fit": "PASS",
+  "ui-centre": "PASS",
+  "dark-ground": "PASS",
+  "button-styles": "PASS",
+  "button-shape": "PASS",
+  "same-action": "PASS",
+  "button-picture": "PASS",
+  "cta": "PASS",
+  "pricing-tiers": "PASS",
+  "copy-headline": "FAIL",
+  "copy-fact": "FAIL",
+  "copy-headings": "PASS",
+  "copy-buttons": "WARN",
+  "copy-actions": "PASS",
+  "heading-scale": "WARN",
+  "stagger": "PASS",
+  "top-stagger": "PASS",
+  "off-grid": "PASS",
+  "col-edge": "PASS",
+  "right-edge": "PASS",
+  "centre-axis": "PASS",
+  "tilt": "PASS",
+  "contrast": "PASS",
+  "text-contrast": "PASS",
+  "body-size": "PASS",
+  "busy-ground": "PASS",
+  "section-gaps": "PASS",
+  "proximity": "PASS",
+  "hole": "PASS",
+  "links": "PASS",
+  "forms": "FAIL",
+  "photo-upscale": "PASS",
+  "photo-set": "PASS",
+  "photo-credit": "PASS",
+  "nav-family": "PASS",
+  "nav-labels": "PASS",
+  "link-styles": "PASS",
+  "heading-align": "PASS",
+  "label-centre": "PASS",
+  "fake-button": "PASS",
+  "stranded-action": "PASS",
+  "orphan": "PASS",
+  "unit-break": "PASS",
+  "tab-wrap": "PASS",
+  "effects-fit": "PASS",
+  "fade-cut": "PASS",
+  "photo-weight": "PASS",
+  "copy-length": "PASS",
+  "nav-current": "PASS",
+  "progress-bar": "PASS",
+  "photo-repeat": "PASS",
+  "button-contrast": "PASS",
+  "photo-print": "PASS",
+  "grounds": "PASS",
+  "split-align": "PASS",
+  "fact-agree": "PASS",
+  "fold-action": "PASS",
+  "action-count": "PASS",
+  "one-screen": "PASS",
+  "hover": "PASS",
+  "hover-move": "PASS",
+  "product-shown": "PASS",
+  "same-object": "PASS",
+  "font-load": "PASS",
+  "visual-caption": "PASS",
+  "visual-empty": "PASS",
+  "effect-kind": "PASS",
+  "hero-enter": "PASS",
+  "moment-none": "WARN",
+  "street-number": "PASS",
+  "postcode": "PASS",
+  "coordinates": "PASS",
+  "company-number": "PASS",
+  "phone-number": "PASS",
+  "hero-screen": "PASS",
+  "section-height": "PASS",
+  "section-air": "PASS",
+  "one-section": "PASS",
+  "one-heading": "PASS",
+  "container-edges": "FAIL",
+  "row-lines": "PASS",
+  "split-pair": "PASS",
+  "motion-layer": "PASS",
+  "count-text": "PASS",
+  "loop-cycle": "PASS",
+  "section-tile": "PASS",
+  "empty-area": "PASS",
+  "a11y-name": "PASS",
+  "img-alt": "PASS",
+  "field-label": "PASS",
+  "heading-order": "PASS",
+  "tabindex": "PASS",
+  "focus-ring": "PASS",
+  "focus-visible": "FAIL",
+  "focus-hidden": "PASS",
+  "skip-link": "WARN",
+  "menu-toggle": "PASS",
+  "lang": "PASS",
+  "page-meta": "WARN",
+  "share-meta": "WARN",
+  "action-repeat": "PASS",
+  "map-link": "PASS",
+  "open-now": "PASS",
+  "assumed": "PASS",
+  "run-on": "PASS",
+  "form-fields": "WARN",
+  "form-send": "PASS"
+ }
+}

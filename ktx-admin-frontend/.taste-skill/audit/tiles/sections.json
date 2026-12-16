@@ -1,0 +1,24 @@
+{
+ "url": "http://127.0.0.1:5300/login",
+ "views": {
+  "desktop": {
+   "width": 1440,
+   "height": 900,
+   "navH": 0,
+   "scrollHeight": 900,
+   "screens": 1,
+   "sections": [],
+   "consoleErrors": []
+  },
+  "mobile": {
+   "width": 390,
+   "height": 844,
+   "navH": 0,
+   "scrollHeight": 844,
+   "screens": 1,
+   "sections": [],
+   "consoleErrors": []
+  }
+ },
+ "at": "2026-12-16T06:01:07.501Z"
+}
