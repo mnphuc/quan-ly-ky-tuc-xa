@@ -119,7 +119,7 @@ export function StudentImportDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="gap-6 p-6 sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>Nhập sinh viên từ Excel</DialogTitle>
           <DialogDescription>
