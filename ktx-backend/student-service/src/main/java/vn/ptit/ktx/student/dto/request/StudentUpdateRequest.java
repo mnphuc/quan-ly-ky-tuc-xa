@@ -11,8 +11,6 @@ import vn.ptit.ktx.student.entity.Gender;
 @Data
 public class StudentUpdateRequest {
 
-    private Long userId;
-
     @Pattern(regexp = "(?s).*[^\\s].*", message = "must not be blank")
     @Size(max = 30)
     private String studentCode;

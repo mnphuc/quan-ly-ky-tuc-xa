@@ -68,10 +68,6 @@ public class StudentServiceImpl implements StudentService {
                 && studentRepository.existsByStudentCodeAndIdNot(request.getStudentCode().trim(), id)) {
             throw new BusinessException("Student code already exists", HttpStatus.CONFLICT);
         }
-        if (request.getUserId() != null
-                && studentRepository.existsByUserIdAndIdNot(request.getUserId(), id)) {
-            throw new BusinessException("User already has a student profile", HttpStatus.CONFLICT);
-        }
         studentMapper.applyUpdate(student, request);
         return studentMapper.toResponse(studentRepository.save(student));
     }

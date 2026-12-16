@@ -32,9 +32,6 @@ public class StudentMapper {
     }
 
     public void applyUpdate(Student student, StudentUpdateRequest request) {
-        if (request.getUserId() != null) {
-            student.setUserId(request.getUserId());
-        }
         if (request.getStudentCode() != null) {
             student.setStudentCode(request.getStudentCode().trim());
         }

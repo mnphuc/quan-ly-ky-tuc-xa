@@ -38,7 +38,7 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         ServerHttpRequest request = exchange.getRequest();
 
-        if (HttpMethod.OPTIONS.equals(request.getMethod()) || isPublic(request.getPath().value())) {
+        if (isPreflight(request) || isPublic(request.getPath().value())) {
             return chain.filter(exchange.mutate().request(stripIdentityHeaders(request)).build());
         }
 
@@ -74,6 +74,13 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
     @Override
     public int getOrder() {
         return -100;
+    }
+
+    private boolean isPreflight(ServerHttpRequest request) {
+        HttpHeaders headers = request.getHeaders();
+        return HttpMethod.OPTIONS.equals(request.getMethod())
+                && headers.getOrigin() != null
+                && headers.getAccessControlRequestMethod() != null;
     }
 
     private boolean isPublic(String path) {

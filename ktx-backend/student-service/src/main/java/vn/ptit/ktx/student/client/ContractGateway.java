@@ -13,10 +13,15 @@ public class ContractGateway {
     private final ContractClient contractClient;
 
     public boolean hasOpenContract(Long studentId) {
+        Boolean open;
         try {
-            return Boolean.TRUE.equals(contractClient.hasOpenContract(studentId).getData());
+            open = contractClient.hasOpenContract(studentId).getData();
         } catch (FeignException e) {
             throw new BusinessException("Contract service is unavailable", HttpStatus.SERVICE_UNAVAILABLE);
         }
+        if (open == null) {
+            throw new BusinessException("Contract service is unavailable", HttpStatus.SERVICE_UNAVAILABLE);
+        }
+        return open;
     }
 }

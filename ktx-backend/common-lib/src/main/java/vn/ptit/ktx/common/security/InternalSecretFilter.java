@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.Set;
 import org.springframework.core.Ordered;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -14,7 +15,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 public class InternalSecretFilter extends OncePerRequestFilter implements Ordered {
 
-    private static final String ACTUATOR_PREFIX = "/actuator";
+    private static final Set<String> OPEN_PATHS = Set.of("/actuator/health", "/actuator/info");
 
     private final byte[] expectedSecret;
 
@@ -24,8 +25,8 @@ public class InternalSecretFilter extends OncePerRequestFilter implements Ordere
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getRequestURI();
-        return path.equals(ACTUATOR_PREFIX) || path.startsWith(ACTUATOR_PREFIX + "/");
+        String path = request.getServletPath() + (request.getPathInfo() == null ? "" : request.getPathInfo());
+        return OPEN_PATHS.contains(path);
     }
 
     @Override

@@ -17,7 +17,7 @@ public class RegisterRequest {
     private String username;
 
     @NotBlank
-    @Size(min = 6, max = 100)
+    @Size(min = 6, max = 72)
     private String password;
 
     @NotBlank

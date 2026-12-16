@@ -9,18 +9,24 @@ import vn.ptit.ktx.student.entity.Student;
 
 public final class StudentSpecifications {
 
+    private static final char ESCAPE = '\\';
+
     private StudentSpecifications() {
+    }
+
+    private static String escapeLike(String value) {
+        return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 
     public static Specification<Student> search(String keyword, String faculty) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             if (StringUtils.hasText(keyword)) {
-                String pattern = "%" + keyword.trim().toLowerCase() + "%";
+                String pattern = "%" + escapeLike(keyword.trim().toLowerCase()) + "%";
                 predicates.add(cb.or(
-                        cb.like(cb.lower(root.get("fullName")), pattern),
-                        cb.like(cb.lower(root.get("studentCode")), pattern),
-                        cb.like(cb.lower(root.get("email")), pattern)));
+                        cb.like(cb.lower(root.get("fullName")), pattern, ESCAPE),
+                        cb.like(cb.lower(root.get("studentCode")), pattern, ESCAPE),
+                        cb.like(cb.lower(root.get("email")), pattern, ESCAPE)));
             }
             if (StringUtils.hasText(faculty)) {
                 predicates.add(cb.equal(cb.lower(root.get("faculty")), faculty.trim().toLowerCase()));

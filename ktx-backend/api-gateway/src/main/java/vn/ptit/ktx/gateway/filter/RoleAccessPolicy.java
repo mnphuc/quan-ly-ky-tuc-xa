@@ -1,5 +1,6 @@
 package vn.ptit.ktx.gateway.filter;
 
+import java.util.Arrays;
 import java.util.List;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.server.PathContainer;
@@ -16,11 +17,10 @@ public class RoleAccessPolicy {
 
     private static final PathPatternParser PARSER = new PathPatternParser();
 
-    private static final List<Rule> INTERNAL_ONLY = List.of(
-            rule(HttpMethod.PUT, "/api/rooms/*/occupancy/**"),
-            rule(HttpMethod.POST, "/api/auth/internal/**"),
-            rule(HttpMethod.DELETE, "/api/auth/internal/**"),
-            rule(HttpMethod.GET, "/api/contracts/internal/**"));
+    private static final List<PathPattern> INTERNAL_ONLY = List.of(
+            PARSER.parse("/api/rooms/*/occupancy/**"),
+            PARSER.parse("/api/auth/internal/**"),
+            PARSER.parse("/api/contracts/internal/**"));
 
     private static final List<Rule> STUDENT_ALLOWED = List.of(
             rule(HttpMethod.GET, "/api/auth/me"),
@@ -36,7 +36,7 @@ public class RoleAccessPolicy {
 
     public boolean isAllowed(String role, HttpMethod method, String path) {
         PathContainer container = PathContainer.parsePath(path);
-        if (matchesAny(INTERNAL_ONLY, method, container)) {
+        if (isSuspicious(path) || INTERNAL_ONLY.stream().anyMatch(pattern -> pattern.matches(container))) {
             return false;
         }
         if (ROLE_ADMIN.equals(role) || ROLE_MANAGER.equals(role)) {
@@ -46,6 +46,13 @@ public class RoleAccessPolicy {
             return matchesAny(STUDENT_ALLOWED, method, container);
         }
         return false;
+    }
+
+    private static boolean isSuspicious(String path) {
+        String lower = path.toLowerCase();
+        return lower.contains("//") || lower.contains("%2e") || lower.contains("%2f") || lower.contains("%5c")
+                || lower.contains("\\") || lower.contains(";")
+                || Arrays.stream(lower.split("/")).anyMatch(s -> s.equals(".") || s.equals(".."));
     }
 
     private static boolean matchesAny(List<Rule> rules, HttpMethod method, PathContainer path) {
