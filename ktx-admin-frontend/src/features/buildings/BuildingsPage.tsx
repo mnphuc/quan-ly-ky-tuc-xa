@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DataTable, type Column } from '@/components/common/DataTable'
+import { EmptyState } from '@/components/common/EmptyState'
 import { PageHeader } from '@/components/common/PageHeader'
 import { RowActions } from '@/components/common/RowActions'
 import { Button } from '@/components/ui/button'
@@ -16,7 +17,7 @@ export default function BuildingsPage() {
   const [editing, setEditing] = useState<Building | null>(null)
   const [deleting, setDeleting] = useState<Building | null>(null)
 
-  const { data, isLoading } = useBuildings({ page, size: PAGE_SIZE })
+  const { data, isLoading, isFetching, isError, refetch } = useBuildings({ page, size: PAGE_SIZE })
   const deleteMutation = useDeleteBuilding(() => setDeleting(null))
 
   const columns: Column<Building>[] = [
@@ -46,6 +47,7 @@ export default function BuildingsPage() {
       className: 'w-12 text-right',
       cell: (row) => (
         <RowActions
+          label={row.name}
           actions={[
             {
               label: 'Chỉnh sửa',
@@ -89,7 +91,15 @@ export default function BuildingsPage() {
         data={data?.content}
         rowKey={(row) => row.id}
         isLoading={isLoading}
-        emptyText="Chưa có tòa nhà nào"
+        isFetching={isFetching}
+        isError={isError}
+        onRetry={() => refetch()}
+        emptyText={
+          <EmptyState
+            title="Chưa có tòa nhà nào"
+            description="Thêm tòa nhà trước để có thể tạo phòng ở."
+          />
+        }
         page={data?.page ?? page}
         totalPages={data?.totalPages}
         totalElements={data?.totalElements}

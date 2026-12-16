@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { CreditCard, Eye } from 'lucide-react'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DataTable, type Column } from '@/components/common/DataTable'
+import { EmptyState } from '@/components/common/EmptyState'
 import { RowActions } from '@/components/common/RowActions'
 import { StatusBadge } from '@/components/common/StatusBadge'
+import { Button } from '@/components/ui/button'
 import {
   formatCurrency,
   formatDate,
@@ -17,6 +19,11 @@ import { usePayInvoice } from './hooks'
 interface InvoiceTableProps {
   data: PageResponse<Invoice> | undefined
   isLoading: boolean
+  isFetching?: boolean
+  isError?: boolean
+  onRetry?: () => void
+  filterLabel?: string
+  onClearFilter?: () => void
   page: number
   onPageChange: (page: number) => void
   showStudent?: boolean
@@ -25,6 +32,11 @@ interface InvoiceTableProps {
 export function InvoiceTable({
   data,
   isLoading,
+  isFetching,
+  isError,
+  onRetry,
+  filterLabel,
+  onClearFilter,
   page,
   onPageChange,
   showStudent = false,
@@ -79,6 +91,7 @@ export function InvoiceTable({
       className: 'w-12 text-right',
       cell: (row) => (
         <RowActions
+          label={`hóa đơn ${row.invoiceCode}`}
           actions={[
             {
               label: 'Xem chi tiết',
@@ -104,7 +117,28 @@ export function InvoiceTable({
         data={data?.content}
         rowKey={(row) => row.id}
         isLoading={isLoading}
-        emptyText="Chưa có hóa đơn nào"
+        isFetching={isFetching}
+        isError={isError}
+        onRetry={onRetry}
+        emptyText={
+          filterLabel ? (
+            <EmptyState
+              title={`Không có hóa đơn ở trạng thái “${filterLabel}”`}
+              action={
+                onClearFilter && (
+                  <Button variant="outline" size="sm" onClick={onClearFilter}>
+                    Xem tất cả hóa đơn
+                  </Button>
+                )
+              }
+            />
+          ) : (
+            <EmptyState
+              title="Chưa có hóa đơn nào"
+              description="Tạo hóa đơn hàng tháng cho các hợp đồng đang hiệu lực."
+            />
+          )
+        }
         page={data?.page ?? page}
         totalPages={data?.totalPages}
         totalElements={data?.totalElements}

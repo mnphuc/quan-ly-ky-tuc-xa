@@ -16,14 +16,19 @@ export interface RowAction {
   hidden?: boolean
 }
 
-export function RowActions({ actions }: { actions: RowAction[] }) {
+interface RowActionsProps {
+  actions: RowAction[]
+  label?: string
+}
+
+export function RowActions({ actions, label }: RowActionsProps) {
   const visible = actions.filter((action) => !action.hidden)
   if (visible.length === 0) return null
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Thao tác">
+        <Button variant="ghost" size="icon" aria-label={label ? `Thao tác cho ${label}` : 'Thao tác'}>
           <MoreHorizontal />
         </Button>
       </DropdownMenuTrigger>

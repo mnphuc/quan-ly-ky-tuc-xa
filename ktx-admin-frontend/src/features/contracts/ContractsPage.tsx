@@ -8,8 +8,10 @@ import {
   Printer,
 } from 'lucide-react'
 import { useNavigate } from 'react-router'
+import { ALL, useSearchParamFilter } from '@/hooks/useSearchParamFilter'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DataTable, type Column } from '@/components/common/DataTable'
+import { EmptyState } from '@/components/common/EmptyState'
 import { PageHeader } from '@/components/common/PageHeader'
 import { RowActions } from '@/components/common/RowActions'
 import { SelectInput } from '@/components/common/SelectInput'
@@ -33,8 +35,6 @@ import {
   useTerminateContract,
 } from './hooks'
 
-const ALL = 'ALL'
-
 const statusFilterOptions = [
   { value: ALL, label: 'Tất cả trạng thái' },
   ...Object.entries(CONTRACT_STATUS_LABELS).map(([value, label]) => ({
@@ -44,7 +44,10 @@ const statusFilterOptions = [
 ]
 
 export default function ContractsPage() {
-  const [statusFilter, setStatusFilter] = useState(ALL)
+  const [statusFilter, setStatusFilter] = useSearchParamFilter(
+    'status',
+    Object.keys(CONTRACT_STATUS_LABELS),
+  )
   const [page, setPage] = useState(0)
   const [formOpen, setFormOpen] = useState(false)
   const [approving, setApproving] = useState<Contract | null>(null)
@@ -53,7 +56,7 @@ export default function ContractsPage() {
   const navigate = useNavigate()
   const downloadSigned = useDownloadSignedContract()
 
-  const { data, isLoading } = useContracts({
+  const { data, isLoading, isFetching, isError, refetch } = useContracts({
     status: statusFilter === ALL ? undefined : (statusFilter as ContractStatus),
     page,
     size: PAGE_SIZE,
@@ -125,6 +128,7 @@ export default function ContractsPage() {
       className: 'w-12 text-right',
       cell: (row) => (
         <RowActions
+          label={`hợp đồng ${row.contractCode}`}
           actions={[
             {
               label: 'Soạn & in hợp đồng',
@@ -169,6 +173,7 @@ export default function ContractsPage() {
       />
       <div className="w-full sm:w-56">
         <SelectInput
+          aria-label="Lọc theo trạng thái hợp đồng"
           value={statusFilter}
           onChange={(value) => {
             setStatusFilter(value)
@@ -182,7 +187,33 @@ export default function ContractsPage() {
         data={data?.content}
         rowKey={(row) => row.id}
         isLoading={isLoading}
-        emptyText="Chưa có hợp đồng nào"
+        isFetching={isFetching}
+        isError={isError}
+        onRetry={() => refetch()}
+        emptyText={
+          statusFilter !== ALL ? (
+            <EmptyState
+              title={`Không có hợp đồng ở trạng thái “${CONTRACT_STATUS_LABELS[statusFilter as ContractStatus]}”`}
+              action={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setStatusFilter(ALL)
+                    setPage(0)
+                  }}
+                >
+                  Xem tất cả hợp đồng
+                </Button>
+              }
+            />
+          ) : (
+            <EmptyState
+              title="Chưa có hợp đồng nào"
+              description="Tạo hợp đồng để xếp sinh viên vào phòng."
+            />
+          )
+        }
         page={data?.page ?? page}
         totalPages={data?.totalPages}
         totalElements={data?.totalElements}

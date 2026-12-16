@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ALL, useSearchParamFilter } from '@/hooks/useSearchParamFilter'
 import { Plus } from 'lucide-react'
 import { PageHeader } from '@/components/common/PageHeader'
 import { SelectInput } from '@/components/common/SelectInput'
@@ -11,8 +12,6 @@ import { InvoiceGenerateDialog } from './InvoiceGenerateDialog'
 import { InvoiceTable } from './InvoiceTable'
 import { useInvoices } from './hooks'
 
-const ALL = 'ALL'
-
 const statusFilterOptions = [
   { value: ALL, label: 'Tất cả trạng thái' },
   ...Object.entries(INVOICE_STATUS_LABELS).map(([value, label]) => ({
@@ -22,11 +21,14 @@ const statusFilterOptions = [
 ]
 
 export default function InvoicesPage() {
-  const [statusFilter, setStatusFilter] = useState(ALL)
+  const [statusFilter, setStatusFilter] = useSearchParamFilter(
+    'status',
+    Object.keys(INVOICE_STATUS_LABELS),
+  )
   const [page, setPage] = useState(0)
   const [formOpen, setFormOpen] = useState(false)
 
-  const { data, isLoading } = useInvoices({
+  const { data, isLoading, isFetching, isError, refetch } = useInvoices({
     status: statusFilter === ALL ? undefined : (statusFilter as InvoiceStatus),
     page,
     size: PAGE_SIZE,
@@ -50,6 +52,7 @@ export default function InvoicesPage() {
       />
       <div className="w-full sm:w-56">
         <SelectInput
+          aria-label="Lọc theo trạng thái hóa đơn"
           value={statusFilter}
           onChange={(value) => {
             setStatusFilter(value)
@@ -61,6 +64,18 @@ export default function InvoicesPage() {
       <InvoiceTable
         data={data}
         isLoading={isLoading}
+        isFetching={isFetching}
+        isError={isError}
+        onRetry={() => refetch()}
+        filterLabel={
+          statusFilter !== ALL
+            ? INVOICE_STATUS_LABELS[statusFilter as InvoiceStatus]
+            : undefined
+        }
+        onClearFilter={() => {
+          setStatusFilter(ALL)
+          setPage(0)
+        }}
         page={page}
         onPageChange={setPage}
         showStudent

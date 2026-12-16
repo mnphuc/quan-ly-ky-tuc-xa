@@ -6,12 +6,22 @@ import { Header } from './Header'
 export function AppLayout() {
   return (
     <SidebarProvider>
+      <a
+        href="#main-content"
+        className="sr-only z-50 rounded-md bg-background px-4 py-2 text-sm font-medium shadow-md ring-2 ring-ring focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Bỏ qua đến nội dung chính
+      </a>
       <AppSidebar />
       <SidebarInset>
         <Header />
-        <main className="flex-1 space-y-6 bg-muted/30 p-4 md:p-6">
+        <div
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 space-y-6 bg-muted/30 p-4 outline-none md:p-6"
+        >
           <Outlet />
-        </main>
+        </div>
       </SidebarInset>
     </SidebarProvider>
   )

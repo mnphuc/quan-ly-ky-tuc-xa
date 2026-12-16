@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { ALL, useSearchParamFilter } from '@/hooks/useSearchParamFilter'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DataTable, type Column } from '@/components/common/DataTable'
+import { EmptyState } from '@/components/common/EmptyState'
 import { PageHeader } from '@/components/common/PageHeader'
 import { RowActions } from '@/components/common/RowActions'
 import { SelectInput } from '@/components/common/SelectInput'
@@ -19,8 +21,6 @@ import { useAllBuildings } from '../buildings/hooks'
 import { RoomFormDialog } from './RoomFormDialog'
 import { useDeleteRoom, useRooms } from './hooks'
 
-const ALL = 'ALL'
-
 const statusFilterOptions = [
   { value: ALL, label: 'Tất cả trạng thái' },
   ...Object.entries(ROOM_STATUS_LABELS).map(([value, label]) => ({
@@ -31,13 +31,16 @@ const statusFilterOptions = [
 
 export default function RoomsPage() {
   const [buildingFilter, setBuildingFilter] = useState(ALL)
-  const [statusFilter, setStatusFilter] = useState(ALL)
+  const [statusFilter, setStatusFilter] = useSearchParamFilter(
+    'status',
+    Object.keys(ROOM_STATUS_LABELS),
+  )
   const [page, setPage] = useState(0)
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Room | null>(null)
   const [deleting, setDeleting] = useState<Room | null>(null)
 
-  const { data, isLoading } = useRooms({
+  const { data, isLoading, isFetching, isError, refetch } = useRooms({
     buildingId: buildingFilter === ALL ? undefined : Number(buildingFilter),
     status: statusFilter === ALL ? undefined : (statusFilter as RoomStatus),
     page,
@@ -98,6 +101,7 @@ export default function RoomsPage() {
       className: 'w-12 text-right',
       cell: (row) => (
         <RowActions
+          label={`phòng ${row.roomNumber}`}
           actions={[
             {
               label: 'Chỉnh sửa',
@@ -139,6 +143,7 @@ export default function RoomsPage() {
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="w-full sm:w-64">
           <SelectInput
+            aria-label="Lọc theo tòa nhà"
             value={buildingFilter}
             onChange={(value) => {
               setBuildingFilter(value)
@@ -149,6 +154,7 @@ export default function RoomsPage() {
         </div>
         <div className="w-full sm:w-48">
           <SelectInput
+            aria-label="Lọc theo trạng thái phòng"
             value={statusFilter}
             onChange={(value) => {
               setStatusFilter(value)
@@ -163,7 +169,34 @@ export default function RoomsPage() {
         data={data?.content}
         rowKey={(row) => row.id}
         isLoading={isLoading}
-        emptyText="Chưa có phòng nào"
+        isFetching={isFetching}
+        isError={isError}
+        onRetry={() => refetch()}
+        emptyText={
+          buildingFilter !== ALL || statusFilter !== ALL ? (
+            <EmptyState
+              title="Không có phòng phù hợp bộ lọc"
+              action={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setBuildingFilter(ALL)
+                    setStatusFilter(ALL)
+                    setPage(0)
+                  }}
+                >
+                  Xóa bộ lọc
+                </Button>
+              }
+            />
+          ) : (
+            <EmptyState
+              title="Chưa có phòng nào"
+              description="Thêm phòng cho các tòa nhà để bắt đầu xếp chỗ."
+            />
+          )
+        }
         page={data?.page ?? page}
         totalPages={data?.totalPages}
         totalElements={data?.totalElements}

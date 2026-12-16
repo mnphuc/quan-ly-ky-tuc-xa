@@ -149,7 +149,7 @@ test.describe('Admin - Nhập sinh viên từ Excel', () => {
     const modal = await openImport(page)
     await modal.locator('#student-import-file').setInputFiles(file)
     await expect(modal.getByText(file.name)).toBeVisible()
-    await modal.getByRole('button', { name: 'Đóng' }).click()
+    await modal.getByRole('button', { name: 'Đóng', exact: true }).click()
     await expect(modal).toBeHidden()
 
     await page.getByRole('button', { name: 'Nhập Excel' }).click()

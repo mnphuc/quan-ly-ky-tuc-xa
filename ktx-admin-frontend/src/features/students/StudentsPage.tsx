@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { FileUp, Pencil, Plus, Trash2 } from 'lucide-react'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DataTable, type Column } from '@/components/common/DataTable'
+import { EmptyState } from '@/components/common/EmptyState'
 import { PageHeader } from '@/components/common/PageHeader'
 import { RowActions } from '@/components/common/RowActions'
 import { SearchInput } from '@/components/common/SearchInput'
@@ -23,7 +24,7 @@ export default function StudentsPage() {
   const [deleting, setDeleting] = useState<Student | null>(null)
 
   const debouncedKeyword = useDebounce(keyword)
-  const { data, isLoading } = useStudents({
+  const { data, isLoading, isFetching, isError, refetch } = useStudents({
     keyword: debouncedKeyword || undefined,
     page,
     size: PAGE_SIZE,
@@ -60,6 +61,7 @@ export default function StudentsPage() {
       className: 'w-12 text-right',
       cell: (row) => (
         <RowActions
+          label={row.fullName}
           actions={[
             {
               label: 'Chỉnh sửa',
@@ -110,6 +112,7 @@ export default function StudentsPage() {
           setKeyword(value)
           setPage(0)
         }}
+        label="Tìm sinh viên"
         placeholder="Tìm theo mã, họ tên, email..."
       />
       <DataTable
@@ -117,7 +120,34 @@ export default function StudentsPage() {
         data={data?.content}
         rowKey={(row) => row.id}
         isLoading={isLoading}
-        emptyText="Chưa có sinh viên nào"
+        isFetching={isFetching}
+        isError={isError}
+        onRetry={() => refetch()}
+        emptyText={
+          debouncedKeyword ? (
+            <EmptyState
+              title="Không tìm thấy sinh viên phù hợp"
+              description="Thử từ khóa khác hoặc xóa tìm kiếm để xem toàn bộ danh sách."
+              action={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setKeyword('')
+                    setPage(0)
+                  }}
+                >
+                  Xóa tìm kiếm
+                </Button>
+              }
+            />
+          ) : (
+            <EmptyState
+              title="Chưa có sinh viên nào"
+              description="Thêm sinh viên mới hoặc nhập danh sách từ file Excel để bắt đầu."
+            />
+          )
+        }
         page={data?.page ?? page}
         totalPages={data?.totalPages}
         totalElements={data?.totalElements}

@@ -5,6 +5,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useFormFieldControlProps } from './form-field-context'
 
 export interface SelectOption {
   value: string
@@ -18,6 +19,7 @@ interface SelectInputProps {
   options: SelectOption[]
   placeholder?: string
   disabled?: boolean
+  'aria-label'?: string
 }
 
 export function SelectInput({
@@ -27,10 +29,18 @@ export function SelectInput({
   options,
   placeholder = 'Chọn...',
   disabled,
+  'aria-label': ariaLabel,
 }: SelectInputProps) {
+  const fieldProps = useFormFieldControlProps(id)
+
   return (
     <Select value={value} onValueChange={onChange} disabled={disabled}>
-      <SelectTrigger id={id} className="w-full">
+      <SelectTrigger
+        id={id}
+        className="w-full"
+        aria-label={ariaLabel}
+        {...fieldProps}
+      >
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>

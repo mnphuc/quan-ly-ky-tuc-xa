@@ -136,7 +136,7 @@ test.describe('Admin - Quản lý sinh viên', () => {
     await students.goto()
     await students.searchFor(`KHONG-TON-TAI-${uid()}`)
 
-    await expect(page.getByText('Chưa có sinh viên nào')).toBeVisible()
+    await expect(page.getByText('Không tìm thấy sinh viên phù hợp')).toBeVisible()
     await expect(page.locator('tbody tr')).toHaveCount(1)
     await expect(page.getByRole('button', { name: 'Sau' })).toBeHidden()
   })
