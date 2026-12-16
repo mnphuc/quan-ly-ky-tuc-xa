@@ -19,7 +19,7 @@ import { toDateInput } from '@/lib/format'
 import type { Student } from '@/types'
 import { useSaveStudent } from './hooks'
 
-const schema = z.object({
+const requiredFields = {
   studentCode: z
     .string()
     .trim()
@@ -33,13 +33,17 @@ const schema = z.object({
   gender: z.enum(['MALE', 'FEMALE', 'OTHER'], {
     error: 'Vui lòng chọn giới tính',
   }),
+}
+
+const isPastDate = (value: string) =>
+  value < new Date().toLocaleDateString('en-CA')
+
+const createSchema = z.object({
+  ...requiredFields,
   dateOfBirth: z
     .string()
     .min(1, 'Vui lòng chọn ngày sinh')
-    .refine(
-      (value) => value < new Date().toLocaleDateString('en-CA'),
-      'Ngày sinh phải ở trong quá khứ',
-    ),
+    .refine(isPastDate, 'Ngày sinh phải ở trong quá khứ'),
   phone: z
     .string()
     .trim()
@@ -62,7 +66,25 @@ const schema = z.object({
     .max(150, 'Quê quán tối đa 150 ký tự'),
 })
 
-type FormValues = z.infer<typeof schema>
+const updateSchema = z.object({
+  ...requiredFields,
+  dateOfBirth: z
+    .string()
+    .refine(
+      (value) => value === '' || isPastDate(value),
+      'Ngày sinh phải ở trong quá khứ',
+    ),
+  phone: z.string().trim().max(20, 'Số điện thoại tối đa 20 ký tự'),
+  email: z.union([
+    z.literal(''),
+    z.email('Email không hợp lệ').max(100, 'Email tối đa 100 ký tự'),
+  ]),
+  faculty: z.string().trim().max(100, 'Khoa tối đa 100 ký tự'),
+  className: z.string().trim().max(50, 'Lớp tối đa 50 ký tự'),
+  hometown: z.string().trim().max(150, 'Quê quán tối đa 150 ký tự'),
+})
+
+type FormValues = z.infer<typeof createSchema>
 
 const genderOptions = Object.entries(GENDER_LABELS).map(([value, label]) => ({
   value,
@@ -89,7 +111,7 @@ function StudentForm({
     handleSubmit,
     formState: { errors },
   } = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(student ? updateSchema : createSchema),
     defaultValues: {
       studentCode: student?.studentCode ?? '',
       fullName: student?.fullName ?? '',
@@ -106,7 +128,7 @@ function StudentForm({
   const onSubmit = handleSubmit((values) =>
     mutation.mutate({
       id: student?.id,
-      payload: values,
+      payload: { ...values, dateOfBirth: values.dateOfBirth || null },
     }),
   )
 
@@ -192,7 +214,9 @@ export function StudentFormDialog({
             {student ? 'Cập nhật sinh viên' : 'Thêm sinh viên'}
           </DialogTitle>
           <DialogDescription>
-            Nhập đầy đủ thông tin sinh viên bên dưới.
+            {student
+              ? 'Chỉnh sửa thông tin sinh viên bên dưới.'
+              : 'Nhập đầy đủ thông tin sinh viên bên dưới.'}
           </DialogDescription>
         </DialogHeader>
         <StudentForm student={student} onClose={() => onOpenChange(false)} />

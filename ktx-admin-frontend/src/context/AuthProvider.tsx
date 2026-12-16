@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { isAxiosError } from 'axios'
 import { authApi } from '@/api/auth'
 import { ALLOWED_ROLES, TOKEN_KEY, USER_KEY } from '@/lib/constants'
 import type { LoginRequest, User } from '@/types'
@@ -24,21 +25,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!token) return
+    let active = true
+    const clearSession = () => {
+      localStorage.removeItem(TOKEN_KEY)
+      localStorage.removeItem(USER_KEY)
+      setToken(null)
+      setUser(null)
+      queryClient.clear()
+    }
     authApi
       .me()
       .then((freshUser) => {
+        if (!active) return
         if (!ALLOWED_ROLES.includes(freshUser.role)) {
-          localStorage.removeItem(TOKEN_KEY)
-          localStorage.removeItem(USER_KEY)
-          setToken(null)
-          setUser(null)
+          clearSession()
           return
         }
         localStorage.setItem(USER_KEY, JSON.stringify(freshUser))
         setUser(freshUser)
       })
-      .catch(() => undefined)
-  }, [token])
+      .catch((error) => {
+        const status = isAxiosError(error) ? error.response?.status : undefined
+        if (active && (status === 403 || status === 404)) {
+          clearSession()
+        }
+      })
+    return () => {
+      active = false
+    }
+  }, [token, queryClient])
 
   const login = useCallback(async (payload: LoginRequest) => {
     const result = await authApi.login(payload)

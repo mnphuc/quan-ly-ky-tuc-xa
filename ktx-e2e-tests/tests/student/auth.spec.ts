@@ -22,8 +22,8 @@ test.describe('Sinh viên - Đăng ký / Đăng nhập', () => {
     const auth = await login(data.username, data.password)
     expect(auth.user).toMatchObject({ role: 'STUDENT', fullName: data.fullName, email: data.email })
     const student = await api.findStudentByCode(data.studentCode)
+    if (student) api.trackStudent(student.id)
     expect(student).toMatchObject({ userId: auth.user.id, gender: 'FEMALE', className: data.className })
-    api.trackStudent(student!.id)
   })
 
   test('[TC_SAUTH_02] Bỏ trống các trường bắt buộc khi đăng ký', async ({ page }) => {

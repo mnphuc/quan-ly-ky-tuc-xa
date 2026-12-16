@@ -1,7 +1,14 @@
 import type { ReactNode } from 'react'
-import { FileText, Receipt, type LucideIcon } from 'lucide-react'
+import {
+  CircleAlert,
+  FileText,
+  Receipt,
+  RefreshCw,
+  type LucideIcon,
+} from 'lucide-react'
 import { PageHeader } from '@/components/common/PageHeader'
 import { StudentProfileNotice } from '@/components/common/StudentProfileNotice'
+import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
@@ -23,9 +30,21 @@ interface StatCardProps {
   hint?: string
   icon: LucideIcon
   loading?: boolean
+  error?: boolean
+  retrying?: boolean
+  onRetry?: () => void
 }
 
-function StatCard({ title, value, hint, icon: Icon, loading }: StatCardProps) {
+function StatCard({
+  title,
+  value,
+  hint,
+  icon: Icon,
+  loading,
+  error,
+  retrying,
+  onRetry,
+}: StatCardProps) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
@@ -37,10 +56,23 @@ function StatCard({ title, value, hint, icon: Icon, loading }: StatCardProps) {
       <CardContent className="space-y-1">
         {loading ? (
           <Skeleton className="h-8 w-24" />
+        ) : error ? (
+          <div role="alert" className="space-y-2">
+            <p className="flex items-center gap-1.5 font-medium text-destructive">
+              <CircleAlert className="size-4" />
+              Không tải được
+            </p>
+            <Button variant="outline" size="sm" disabled={retrying} onClick={onRetry}>
+              <RefreshCw className={retrying ? 'animate-spin' : undefined} />
+              Thử lại
+            </Button>
+          </div>
         ) : (
-          <CardTitle className="text-2xl font-semibold">{value}</CardTitle>
+          <>
+            <CardTitle className="text-2xl font-semibold">{value}</CardTitle>
+            {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+          </>
         )}
-        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
       </CardContent>
     </Card>
   )
@@ -81,6 +113,9 @@ function StudentDashboard() {
         }
         icon={FileText}
         loading={loading || contracts.isLoading}
+        error={contracts.isError}
+        retrying={contracts.isFetching}
+        onRetry={() => contracts.refetch()}
       />
       <StatCard
         title="Hóa đơn cần thanh toán"
@@ -88,6 +123,9 @@ function StudentDashboard() {
         hint={`${formatCurrency(unpaid.reduce((sum, invoice) => sum + invoice.totalAmount, 0))} chưa thanh toán`}
         icon={Receipt}
         loading={loading || invoices.isLoading}
+        error={invoices.isError}
+        retrying={invoices.isFetching}
+        onRetry={() => invoices.refetch()}
       />
     </div>
   )

@@ -97,6 +97,7 @@ export function StudentImportDialog({
   }
 
   const handleOpenChange = (next: boolean) => {
+    if (!next && importMutation.isPending) return
     if (!next) reset()
     onOpenChange(next)
   }
@@ -173,13 +174,14 @@ export function StudentImportDialog({
           <Button
             type="button"
             variant="outline"
+            disabled={importMutation.isPending}
             onClick={() => handleOpenChange(false)}
           >
             Đóng
           </Button>
           <Button
             type="button"
-            disabled={!file || importMutation.isPending}
+            disabled={!file || !!result || importMutation.isPending}
             onClick={() => file && importMutation.mutate(file)}
           >
             <Upload />

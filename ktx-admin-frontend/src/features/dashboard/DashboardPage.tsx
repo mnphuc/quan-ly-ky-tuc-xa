@@ -319,8 +319,8 @@ function StaffDashboard() {
           hint={`${formatCurrency(unpaidAmount)} cần thu, gồm cả hóa đơn quá hạn`}
           icon={Receipt}
           queries={[invoices]}
-          to="/invoices?status=UNPAID"
-          linkLabel="Xem hóa đơn chưa thanh toán"
+          to="/invoices"
+          linkLabel="Xem danh sách hóa đơn"
         />
         <StatCard
           title="Doanh thu đã thu"

@@ -93,8 +93,8 @@ test.describe('Admin - Nhập sinh viên từ Excel', () => {
 
     for (const code of [`${prefix}1`, `${prefix}2`]) {
       const student = await api.findStudentByCode(code)
+      if (student) api.trackStudent(student.id)
       expect(student).not.toBeNull()
-      api.trackStudent(student!.id)
     }
     const first = await api.findStudentByCode(`${prefix}1`)
     expect(first).toMatchObject({ gender: 'FEMALE', dateOfBirth: '2004-03-15', hometown: 'Hải Phòng' })
@@ -130,8 +130,8 @@ test.describe('Admin - Nhập sinh viên từ Excel', () => {
     await expect(errors.filter({ hasText: existing.studentCode })).toContainText('Mã SV đã tồn tại trong hệ thống')
 
     const imported = await api.findStudentByCode(`${prefix}1`)
+    if (imported) api.trackStudent(imported.id)
     expect(imported?.fullName).toBe('Sinh Viên Hợp Lệ')
-    api.trackStudent(imported!.id)
     expect(await api.findStudentByCode(`${prefix}2`)).toBeNull()
   })
 

@@ -34,8 +34,8 @@ test.describe('Admin - Quản lý sinh viên', () => {
     await expectToast(page, 'Thêm sinh viên thành công')
     await expect(students.formDialog()).toBeHidden()
     const created = await api.findStudentByCode(data.studentCode)
+    if (created) api.trackStudent(created.id)
     expect(created).not.toBeNull()
-    api.trackStudent(created!.id)
     expect(created).toMatchObject({ fullName: data.fullName, gender: 'FEMALE', email: data.email })
 
     const row = await students.row(data.studentCode)

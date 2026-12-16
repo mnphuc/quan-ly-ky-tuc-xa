@@ -29,7 +29,12 @@ export default function StudentsPage() {
     page,
     size: PAGE_SIZE,
   })
-  const deleteMutation = useDeleteStudent(() => setDeleting(null))
+  const deleteMutation = useDeleteStudent(() => {
+    setDeleting(null)
+    if (page > 0 && data?.content.length === 1) {
+      setPage(page - 1)
+    }
+  })
 
   const columns: Column<Student>[] = [
     {

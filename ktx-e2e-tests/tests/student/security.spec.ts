@@ -55,6 +55,14 @@ test.describe('Bảo mật & phân quyền API', () => {
       extraHTTPHeaders: { Authorization: `Bearer ${intruder.token}` },
     })
 
+    const ownerContext = await request.newContext({
+      baseURL: `${env.apiUrl}/`,
+      extraHTTPHeaders: { Authorization: `Bearer ${owner.token}` },
+    })
+    expect((await ownerContext.get(`invoices/${invoice.id}`)).status()).toBe(200)
+    expect((await ownerContext.get(`contracts/${contract.id}`)).status()).toBe(200)
+    await ownerContext.dispose()
+
     expect((await context.get(`invoices/${invoice.id}`)).status()).toBe(403)
     expect((await context.post(`invoices/${invoice.id}/pay`)).status()).toBe(403)
     expect((await context.get(`contracts/${contract.id}`)).status()).toBe(403)

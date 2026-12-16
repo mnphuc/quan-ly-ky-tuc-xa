@@ -7,6 +7,7 @@ import {
 import { toast } from 'sonner'
 import { getErrorMessage } from '@/api/client'
 import { studentsApi } from '@/api/students'
+import { saveBlob } from '@/lib/download'
 import type { StudentListParams, StudentRequest } from '@/types'
 
 export function useStudents(params: StudentListParams) {
@@ -55,14 +56,7 @@ export function useImportStudents() {
 export function useDownloadImportTemplate() {
   return useMutation({
     mutationFn: () => studentsApi.downloadImportTemplate(),
-    onSuccess: (blob) => {
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = 'mau-import-sinh-vien.xlsx'
-      link.click()
-      URL.revokeObjectURL(url)
-    },
+    onSuccess: (blob) => saveBlob(blob, 'mau-import-sinh-vien.xlsx'),
     onError: () => toast.error('Không tải được file mẫu'),
   })
 }

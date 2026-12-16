@@ -1,4 +1,4 @@
-import { expect, studentTest as test } from '../../fixtures'
+import { expect, studentTest as test, TOKEN_KEY } from '../../fixtures'
 import { AppShell } from '../../pages/AppShell'
 import { vnd } from '../../utils/data'
 
@@ -47,12 +47,11 @@ test.describe('Sinh viên - Tổng quan', () => {
     await expect(invoiceCard).toContainText(`${vnd(invoice.totalAmount)} chưa thanh toán`)
   })
 
-  test('[TC_SDASH_03] Tài khoản chưa liên kết hồ sơ sinh viên', async ({ page, api, studentAccount }) => {
+  test('[TC_SDASH_03] Tài khoản đã bị xóa bị đăng xuất khỏi cổng sinh viên', async ({ page, api, studentAccount }) => {
     await api.delete(`students/${studentAccount.student.id}`)
     await page.goto('/')
-    await expect(
-      page.getByText('Tài khoản của bạn chưa được liên kết với hồ sơ sinh viên. Vui lòng liên hệ ban quản lý ký túc xá để được cập nhật.'),
-    ).toBeVisible()
+    await expect(page).toHaveURL(/\/login$/)
+    expect(await page.evaluate((key) => localStorage.getItem(key), TOKEN_KEY)).toBeNull()
   })
 
   test('[TC_SDASH_04] Điều hướng các trang của cổng sinh viên', async ({ page }) => {
