@@ -25,35 +25,11 @@ pipeline {
         '''
       }
     }
-    stage('Install Bun') {
-      steps {
-        dir('ktx-backend') {
-          sh 'sh mvnw -B -N com.github.eirslett:frontend-maven-plugin:1.15.4:install-bun -DbunVersion=v1.3.14 -DinstallDirectory=target/frontend'
-        }
-      }
-    }
-    stage('Build admin and student frontends') {
-      environment {
-        VITE_API_BASE_URL = '/api'
-      }
-      steps {
-        sh '''
-          export PATH="$PWD/ktx-backend/target/frontend/bun:$PATH"
-          for portal in admin student; do
-            (
-              cd "ktx-$portal-frontend"
-              bun install --frozen-lockfile
-              bun run --bun build --base "/$portal/" --outDir "../ktx-backend/api-gateway/target/classes/static/$portal" --emptyOutDir
-            )
-          done
-        '''
-      }
-    }
     stage('Package backend') {
       steps {
         dir('ktx-backend') {
           sh 'sh mvnw -B -DskipTests -pl api-gateway,auth-service,student-service,room-service,contract-service,billing-service -am package'
-          sh 'rm -rf target/jdk/jmods target/jdk/lib/src.zip target/frontend ../ktx-admin-frontend/node_modules ../ktx-student-frontend/node_modules'
+          sh 'rm -rf target/jdk/jmods target/jdk/lib/src.zip'
         }
       }
     }

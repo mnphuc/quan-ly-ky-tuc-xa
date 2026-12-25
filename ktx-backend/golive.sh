@@ -13,19 +13,15 @@ required_env() {
 case "$KTX_SERVICE" in
     api-gateway)
         : "${JWT_SECRET:?Missing JWT_SECRET}"
-        export ADMIN_ORIGIN="${ADMIN_ORIGIN:-$GOLIVE_PUBLIC_URL}"
-        export STUDENT_ORIGIN="${STUDENT_ORIGIN:-$GOLIVE_PUBLIC_URL}"
+        : "${ADMIN_ORIGIN:?Missing ADMIN_ORIGIN}"
+        : "${STUDENT_ORIGIN:?Missing STUDENT_ORIGIN}"
         dependencies="auth student room contract billing"
         ;;
     auth-service)
         : "${JWT_SECRET:?Missing JWT_SECRET}"
         if [ -z "${STUDENT_PORTAL_URL:-}" ]; then
-            if [ -n "${GATEWAY_URL:-}" ]; then
-                export STUDENT_PORTAL_URL="${GATEWAY_URL%/}/student/login"
-            else
-                : "${STUDENT_ORIGIN:?Set GATEWAY_URL or STUDENT_ORIGIN}"
-                export STUDENT_PORTAL_URL="${STUDENT_ORIGIN%/}/login"
-            fi
+            : "${STUDENT_ORIGIN:?Set STUDENT_ORIGIN or STUDENT_PORTAL_URL}"
+            export STUDENT_PORTAL_URL="${STUDENT_ORIGIN%/}/login"
         fi
         if [ -z "${MAIL_USERNAME:-}" ]; then
             export MANAGEMENT_HEALTH_MAIL_ENABLED=false
