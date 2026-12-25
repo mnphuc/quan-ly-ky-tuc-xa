@@ -22,8 +22,9 @@ apiClient.interceptors.response.use(
     if (error.response?.status === 401 && !isLoginRequest) {
       localStorage.removeItem(TOKEN_KEY)
       localStorage.removeItem(USER_KEY)
-      if (window.location.pathname !== '/login') {
-        window.location.assign('/login')
+      const loginPath = `${import.meta.env.BASE_URL}login`
+      if (window.location.pathname !== loginPath) {
+        window.location.assign(loginPath)
       }
     }
     return Promise.reject(error)

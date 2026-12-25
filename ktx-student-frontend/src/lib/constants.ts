@@ -5,8 +5,9 @@ import type {
   Role,
 } from '@/types'
 
-export const TOKEN_KEY = 'ktx_token'
-export const USER_KEY = 'ktx_user'
+const storagePrefix = import.meta.env.BASE_URL === '/' ? 'ktx' : 'ktx_student'
+export const TOKEN_KEY = `${storagePrefix}_token`
+export const USER_KEY = `${storagePrefix}_user`
 
 export const PAGE_SIZE = 10
 
