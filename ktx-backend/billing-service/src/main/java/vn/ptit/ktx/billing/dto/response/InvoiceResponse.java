@@ -32,4 +32,5 @@ public class InvoiceResponse {
     private String status;
     private LocalDate dueDate;
     private LocalDateTime paidAt;
+    private Long paidBy;
 }

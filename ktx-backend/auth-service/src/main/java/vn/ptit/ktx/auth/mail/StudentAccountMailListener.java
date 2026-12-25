@@ -5,6 +5,7 @@ import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -16,6 +17,7 @@ import vn.ptit.ktx.auth.event.StudentAccountsCreatedEvent.Credential;
 
 @Slf4j
 @Component
+@ConditionalOnProperty(name = "account-mail.mock", havingValue = "false")
 @RequiredArgsConstructor
 public class StudentAccountMailListener {
 

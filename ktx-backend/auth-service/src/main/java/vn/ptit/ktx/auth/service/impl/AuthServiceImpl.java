@@ -37,7 +37,7 @@ public class AuthServiceImpl implements AuthService {
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new BusinessException("Username already exists", HttpStatus.CONFLICT);
         }
-        if (userRepository.existsByEmail(request.getEmail())) {
+        if (userRepository.existsByEmailIgnoreCase(request.getEmail())) {
             throw new BusinessException("Email already exists", HttpStatus.CONFLICT);
         }
         User user = new User();

@@ -72,6 +72,12 @@ public class Invoice extends BaseEntity {
     @Column(name = "paid_at")
     private LocalDateTime paidAt;
 
+    private String studentName;
+    private String studentCode;
+    private String roomNumber;
+    private String buildingName;
+    private Long paidBy;
+
     public InvoiceStatus statusOn(LocalDate date) {
         return status == InvoiceStatus.UNPAID && dueDate.isBefore(date)
                 ? InvoiceStatus.OVERDUE

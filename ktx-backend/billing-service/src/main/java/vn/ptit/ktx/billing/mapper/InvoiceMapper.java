@@ -11,6 +11,11 @@ public class InvoiceMapper {
     public InvoiceResponse toResponse(Invoice invoice, LocalDate today) {
         return InvoiceResponse.builder()
                 .id(invoice.getId())
+                .studentName(invoice.getStudentName())
+                .studentCode(invoice.getStudentCode())
+                .roomNumber(invoice.getRoomNumber())
+                .buildingName(invoice.getBuildingName())
+                .paidBy(invoice.getPaidBy())
                 .invoiceCode(invoice.getInvoiceCode())
                 .contractId(invoice.getContractId())
                 .roomId(invoice.getRoomId())

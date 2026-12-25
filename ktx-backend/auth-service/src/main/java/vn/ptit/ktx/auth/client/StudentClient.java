@@ -9,6 +9,6 @@ import vn.ptit.ktx.common.dto.ApiResponse;
 @FeignClient(name = "student-service", path = "/api/students")
 public interface StudentClient {
 
-    @PostMapping
+    @PostMapping("/internal/profile")
     ApiResponse<Object> create(@RequestBody StudentCreateRequest request);
 }

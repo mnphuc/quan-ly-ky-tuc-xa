@@ -16,6 +16,10 @@ public interface RoomRepository extends JpaRepository<Room, Long>, JpaSpecificat
 
     boolean existsByBuildingId(Long buildingId);
 
+    boolean existsByBuildingIdAndFloorGreaterThan(Long buildingId, Integer floor);
+
+    boolean existsByBuildingIdAndCurrentOccupancyGreaterThan(Long buildingId, Integer occupancy);
+
     boolean existsByBuildingIdAndRoomNumber(Long buildingId, String roomNumber);
 
     boolean existsByBuildingIdAndRoomNumberAndIdNot(Long buildingId, String roomNumber, Long id);

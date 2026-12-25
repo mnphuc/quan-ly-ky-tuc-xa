@@ -7,7 +7,7 @@ import {
 import { toast } from 'sonner'
 import { getErrorMessage } from '@/api/client'
 import { contractsApi } from '@/api/contracts'
-import { MAX_PAGE_SIZE } from '@/lib/constants'
+import { fetchAllPages } from '@/lib/pagination'
 import { saveBlob } from '@/lib/download'
 import type { Contract, ContractListParams, ContractRequest } from '@/types'
 
@@ -20,12 +20,10 @@ export function useContracts(params: ContractListParams, enabled = true) {
   })
 }
 
-export function useActiveContracts(enabled = true) {
+export function useBillingContracts(enabled = true) {
   return useQuery({
-    queryKey: ['contracts', 'active'],
-    queryFn: () =>
-      contractsApi.list({ status: 'ACTIVE', page: 0, size: MAX_PAGE_SIZE }),
-    select: (data) => data.content,
+    queryKey: ['contracts', 'billing'],
+    queryFn: () => fetchAllPages((page, size) => contractsApi.list({ page, size })),
     enabled,
   })
 }

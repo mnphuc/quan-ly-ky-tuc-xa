@@ -75,10 +75,7 @@ const updateSchema = z.object({
       'Ngày sinh phải ở trong quá khứ',
     ),
   phone: z.string().trim().max(20, 'Số điện thoại tối đa 20 ký tự'),
-  email: z.union([
-    z.literal(''),
-    z.email('Email không hợp lệ').max(100, 'Email tối đa 100 ký tự'),
-  ]),
+  email: z.email('Email không hợp lệ').max(100, 'Email tối đa 100 ký tự'),
   faculty: z.string().trim().max(100, 'Khoa tối đa 100 ký tự'),
   className: z.string().trim().max(50, 'Lớp tối đa 50 ký tự'),
   hometown: z.string().trim().max(150, 'Quê quán tối đa 150 ký tự'),
@@ -140,7 +137,7 @@ function StudentForm({
           htmlFor="studentCode"
           error={errors.studentCode?.message}
         >
-          <Input id="studentCode" {...register('studentCode')} />
+          <Input readOnly={!!student?.userId} id="studentCode" {...register('studentCode')} />
         </FormField>
         <FormField label="Họ và tên" htmlFor="fullName" error={errors.fullName?.message}>
           <Input id="fullName" {...register('fullName')} />

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { INVOICE_STATUS_LABELS, PAGE_SIZE } from '@/lib/constants'
 import { formatRoomName, formatStudentName } from '@/lib/format'
 import type { Contract, InvoiceStatus } from '@/types'
-import { useActiveContracts } from '../contracts/hooks'
+import { useBillingContracts } from '../contracts/hooks'
 import { InvoiceGenerateDialog } from './InvoiceGenerateDialog'
 import { InvoiceTable } from './InvoiceTable'
 import { useInvoices } from './hooks'
@@ -33,7 +33,7 @@ export default function InvoicesPage() {
     page,
     size: PAGE_SIZE,
   })
-  const { data: contracts = [] } = useActiveContracts()
+  const { data: contracts = [] } = useBillingContracts()
 
   const getContractLabel = (contract: Contract) =>
     `${contract.contractCode} - ${formatStudentName(contract)} - ${formatRoomName(contract)}`

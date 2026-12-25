@@ -51,6 +51,14 @@ public class Contract extends BaseEntity {
     @Column(name = "signed_file_name")
     private String signedFileName;
 
+    private String studentName;
+    private String studentCode;
+    private String roomNumber;
+    private String buildingName;
+
+    private boolean transferIn;
+    private boolean transferOut;
+
     @Column(name = "signed_file_size")
     private Long signedFileSize;
 

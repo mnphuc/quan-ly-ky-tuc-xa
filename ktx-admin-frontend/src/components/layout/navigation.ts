@@ -3,6 +3,7 @@ import {
   DoorOpen,
   FileText,
   GraduationCap,
+  ClipboardList,
   LayoutDashboard,
   Receipt,
   UsersRound,
@@ -24,6 +25,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: LayoutDashboard,
     end: true,
   },
+  { title: 'Đơn nội trú', path: '/applications', icon: ClipboardList },
   {
     title: 'Sinh viên',
     path: '/students',

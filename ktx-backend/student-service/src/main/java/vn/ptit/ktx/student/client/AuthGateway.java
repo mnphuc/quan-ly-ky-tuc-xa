@@ -32,6 +32,16 @@ public class AuthGateway {
         }
     }
 
+    public void syncAccount(Long id, StudentAccountRequest request) {
+        try {
+            authClient.updateStudentAccount(id, request);
+        } catch (FeignException.Conflict e) {
+            throw new BusinessException("Email đã thuộc tài khoản khác", HttpStatus.CONFLICT);
+        } catch (FeignException e) {
+            throw new BusinessException("Không thể đồng bộ tài khoản sinh viên", HttpStatus.SERVICE_UNAVAILABLE);
+        }
+    }
+
     public void deleteAccount(Long userId) {
         try {
             authClient.deleteStudentAccount(userId);

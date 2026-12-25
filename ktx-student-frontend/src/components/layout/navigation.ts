@@ -1,9 +1,4 @@
-import {
-  LayoutDashboard,
-  Receipt,
-  ScrollText,
-  type LucideIcon,
-} from 'lucide-react'
+import { ClipboardList, LayoutDashboard, Receipt, ScrollText, type LucideIcon } from 'lucide-react'
 
 export interface NavItem {
   title: string
@@ -18,6 +13,11 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/',
     icon: LayoutDashboard,
     end: true,
+  },
+  {
+    title: 'Đăng ký & chuyển phòng',
+    path: '/applications',
+    icon: ClipboardList,
   },
   {
     title: 'Hợp đồng của tôi',

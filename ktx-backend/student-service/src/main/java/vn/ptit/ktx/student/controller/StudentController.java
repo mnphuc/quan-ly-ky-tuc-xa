@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import vn.ptit.ktx.common.dto.ApiResponse;
 import vn.ptit.ktx.common.dto.PageResponse;
+import vn.ptit.ktx.common.exception.BusinessException;
 import vn.ptit.ktx.student.dto.request.StudentRequest;
 import vn.ptit.ktx.student.dto.request.StudentUpdateRequest;
 import vn.ptit.ktx.student.dto.response.StudentImportResult;
@@ -41,6 +42,14 @@ public class StudentController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<StudentResponse>> create(@Valid @RequestBody StudentRequest request) {
+        if (request.getUserId() != null) {
+            throw new BusinessException("Không được tự gán tài khoản cho sinh viên");
+        }
+        return createProfile(request);
+    }
+
+    @PostMapping("/internal/profile")
+    public ResponseEntity<ApiResponse<StudentResponse>> createProfile(@Valid @RequestBody StudentRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created(studentService.create(request)));
     }
 

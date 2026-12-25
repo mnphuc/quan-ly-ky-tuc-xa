@@ -4,11 +4,16 @@ import { contractsApi } from '@/api/contracts'
 import { saveBlob } from '@/lib/download'
 import type { Contract, ContractListParams } from '@/types'
 
-export function useContracts(params: ContractListParams, enabled = true) {
+export function useContracts(
+  params: ContractListParams,
+  enabled = true,
+  refetchInterval: number | false = false,
+) {
   return useQuery({
     queryKey: ['contracts', params],
     queryFn: () => contractsApi.list(params),
     placeholderData: keepPreviousData,
+    refetchInterval,
     enabled,
   })
 }

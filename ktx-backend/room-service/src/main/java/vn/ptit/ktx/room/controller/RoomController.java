@@ -1,6 +1,7 @@
 package vn.ptit.ktx.room.controller;
 
 import jakarta.validation.Valid;
+import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -65,6 +66,13 @@ public class RoomController {
     @PutMapping("/{id}")
     public ApiResponse<RoomResponse> update(@PathVariable Long id, @Valid @RequestBody RoomRequest request) {
         return ApiResponse.ok("Updated", roomService.update(id, request));
+    }
+
+    @PutMapping("/{id}/occupancy/transfer")
+    public ApiResponse<Void> transfer(@PathVariable Long id, @RequestParam Long to, @RequestParam String gender,
+            @RequestParam BigDecimal fee) {
+        roomService.transfer(id, to, gender, fee);
+        return ApiResponse.ok("Transferred", null);
     }
 
     @PutMapping("/{id}/occupancy/increase")

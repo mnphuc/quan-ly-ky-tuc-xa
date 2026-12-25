@@ -18,6 +18,7 @@ public class BuildingRequest {
     @Size(max = 100)
     private String name;
 
+    @NotNull
     private GenderRestriction genderRestriction = GenderRestriction.ANY;
 
     @NotNull

@@ -16,4 +16,10 @@ public class ContractInfo {
     private LocalDate actualEndDate;
     private BigDecimal monthlyFee;
     private String status;
+    private String studentName;
+    private String studentCode;
+    private String roomNumber;
+    private String buildingName;
+    private boolean transferIn;
+    private boolean transferOut;
 }

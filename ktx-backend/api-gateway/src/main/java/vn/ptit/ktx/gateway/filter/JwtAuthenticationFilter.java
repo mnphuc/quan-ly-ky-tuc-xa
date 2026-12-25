@@ -1,9 +1,8 @@
 package vn.ptit.ktx.gateway.filter;
 
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.time.Duration;
-import org.springframework.web.reactive.function.client.WebClient;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
@@ -17,6 +16,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 import vn.ptit.ktx.common.security.JwtClaims;
@@ -28,7 +28,7 @@ import vn.ptit.ktx.common.security.SecurityHeaders;
 public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
 
     private static final String BEARER_PREFIX = "Bearer ";
-    private static final List<String> PUBLIC_PATHS = List.of("/api/auth/login", "/api/auth/register");
+    private static final List<String> PUBLIC_PATHS = List.of("/api/auth/login", "/api/auth/register", "/api/auth/reset-password");
 
     private final JwtUtil jwtUtil;
     private final WebClient.Builder authClient;

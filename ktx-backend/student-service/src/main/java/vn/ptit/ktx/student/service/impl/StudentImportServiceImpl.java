@@ -252,7 +252,7 @@ public class StudentImportServiceImpl implements StudentImportService {
                 "Hướng dẫn nhập danh sách sinh viên",
                 "- Nhập dữ liệu ở sheet \"Sinh viên\", mỗi dòng là một sinh viên, giữ nguyên dòng tiêu đề.",
                 "- Bắt buộc: Mã SV (tối đa 30 ký tự), Họ và tên (tối đa 100 ký tự), Giới tính (Nam / Nữ / Khác), Email.",
-                "- Mỗi sinh viên được tạo tài khoản đăng nhập (tên đăng nhập là Mã SV), mật khẩu được gửi về Email.",
+                "- Mỗi sinh viên được tạo tài khoản đăng nhập (tên đăng nhập là Mã SV), liên hệ quản trị viên để lấy mã đặt mật khẩu.",
                 "- Ngày sinh: định dạng dd/MM/yyyy, phải nhỏ hơn ngày hiện tại.",
                 "- Email phải đúng định dạng, không trùng trong file và chưa được dùng cho tài khoản khác; Số điện thoại tối đa 20 ký tự.",
                 "- Mã SV không được trùng trong file và không được trùng với sinh viên đã có.",

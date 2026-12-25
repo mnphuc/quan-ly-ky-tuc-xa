@@ -27,6 +27,7 @@ export function tableRow(page: Page, text: string | RegExp) {
 }
 
 export async function waitForTable(page: Page) {
+  await expect(page.locator('tbody').first()).toBeVisible()
   await expect(page.locator('tbody [data-slot="skeleton"]')).toHaveCount(0)
 }
 

@@ -21,10 +21,16 @@ public class RoleAccessPolicy {
     private static final List<PathPattern> INTERNAL_ONLY = List.of(
             PARSER.parse("/api/rooms/*/occupancy/**"),
             PARSER.parse("/api/auth/internal/**"),
+            PARSER.parse("/api/students/internal/**"),
+            PARSER.parse("/api/invoices/internal/**"),
             PARSER.parse("/api/contracts/internal/**"));
 
     private static final List<Rule> STUDENT_ALLOWED = List.of(
             rule(HttpMethod.GET, "/api/auth/me"),
+            rule(HttpMethod.PUT, "/api/auth/password"),
+            rule(HttpMethod.GET, "/api/contracts/applications"),
+            rule(HttpMethod.POST, "/api/contracts/applications"),
+            rule(HttpMethod.PUT, "/api/contracts/applications/*/cancel"),
             rule(HttpMethod.GET, "/api/students/me"),
             rule(HttpMethod.GET, "/api/buildings/**"),
             rule(HttpMethod.GET, "/api/rooms/**"),
@@ -32,8 +38,7 @@ public class RoleAccessPolicy {
             rule(HttpMethod.GET, "/api/contracts/*"),
             rule(HttpMethod.GET, "/api/contracts/*/signed-document"),
             rule(HttpMethod.GET, "/api/invoices"),
-            rule(HttpMethod.GET, "/api/invoices/*"),
-            rule(HttpMethod.GET, "/api/utility-readings/**"));
+            rule(HttpMethod.GET, "/api/invoices/*"));
 
     public boolean isAllowed(String role, HttpMethod method, String path) {
         PathContainer container = PathContainer.parsePath(path);

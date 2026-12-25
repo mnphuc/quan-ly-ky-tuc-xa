@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.ptit.ktx.billing.dto.request.GenerateInvoiceRequest;
 import vn.ptit.ktx.billing.dto.response.InvoiceResponse;
 import vn.ptit.ktx.billing.entity.InvoiceStatus;
+import vn.ptit.ktx.billing.repository.RoomUtilityBillRepository;
 import vn.ptit.ktx.billing.service.InvoiceService;
 import vn.ptit.ktx.common.dto.ApiResponse;
 import vn.ptit.ktx.common.dto.PageResponse;
@@ -28,6 +29,13 @@ import vn.ptit.ktx.common.security.SecurityHeaders;
 public class InvoiceController {
 
     private final InvoiceService invoiceService;
+
+    private final RoomUtilityBillRepository bills;
+
+    @GetMapping("/internal/closed")
+    public boolean closed(@RequestParam Long roomId, @RequestParam int first, @RequestParam int last) {
+        return bills.countClosed(roomId, first, last) > 0;
+    }
 
     @PostMapping("/generate")
     public ResponseEntity<ApiResponse<InvoiceResponse>> generate(@Valid @RequestBody GenerateInvoiceRequest request) {
@@ -60,7 +68,7 @@ public class InvoiceController {
     }
 
     @PostMapping("/{id}/pay")
-    public ApiResponse<InvoiceResponse> pay(@PathVariable Long id) {
-        return ApiResponse.ok("Invoice paid", invoiceService.pay(id));
+    public ApiResponse<InvoiceResponse> pay(@PathVariable Long id, @RequestHeader(SecurityHeaders.USER_ID) Long userId) {
+        return ApiResponse.ok("Invoice paid", invoiceService.pay(id, userId));
     }
 }

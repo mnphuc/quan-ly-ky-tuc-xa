@@ -1,6 +1,7 @@
 package vn.ptit.ktx.room.mapper;
 
 import org.springframework.stereotype.Component;
+import vn.ptit.ktx.common.exception.BusinessException;
 import vn.ptit.ktx.room.dto.request.RoomRequest;
 import vn.ptit.ktx.room.dto.response.RoomResponse;
 import vn.ptit.ktx.room.entity.Building;
@@ -11,6 +12,9 @@ import vn.ptit.ktx.room.entity.RoomStatus;
 public class RoomMapper {
 
     public void apply(Room room, RoomRequest request, Building building) {
+        if (request.getFloor() > building.getFloors()) {
+            throw new BusinessException("Tầng của phòng vượt quá số tầng của tòa nhà");
+        }
         room.setBuilding(building);
         room.setRoomNumber(request.getRoomNumber().trim());
         room.setFloor(request.getFloor());

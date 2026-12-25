@@ -126,7 +126,7 @@ export function StudentImportDialog({
           <DialogDescription>
             Tải file mẫu, điền danh sách sinh viên rồi chọn file để nhập. Các dòng
             lỗi sẽ được bỏ qua, các dòng hợp lệ vẫn được nhập. Mỗi sinh viên được tạo
-            tài khoản (tên đăng nhập là mã SV) và nhận mật khẩu qua email.
+            tài khoản với tên đăng nhập là mã SV. Quản trị viên cấp mã đặt mật khẩu tại mục Người dùng.
           </DialogDescription>
         </DialogHeader>
 

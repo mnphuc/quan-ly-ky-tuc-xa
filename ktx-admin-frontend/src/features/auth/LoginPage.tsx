@@ -1,4 +1,6 @@
 import { useState } from 'react'
+
+import { PasswordDialog } from './PasswordDialog'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Navigate, useLocation, useNavigate } from 'react-router'
@@ -8,12 +10,7 @@ import { z } from 'zod'
 import { getErrorMessage } from '@/api/client'
 import { FormField } from '@/components/common/FormField'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-} from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
 import { FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { useAuth } from '@/hooks/useAuth'
@@ -26,6 +23,7 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>
 
 export default function LoginPage() {
+  const [recover, setRecover] = useState(false)
   const { isAuthenticated, login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -39,8 +37,7 @@ export default function LoginPage() {
     defaultValues: { username: '', password: '' },
   })
 
-  const redirectTo =
-    (location.state as { from?: string } | null)?.from ?? '/'
+  const redirectTo = (location.state as { from?: string } | null)?.from ?? '/'
 
   if (isAuthenticated) {
     return <Navigate to={redirectTo} replace />
@@ -64,39 +61,17 @@ export default function LoginPage() {
             <Building className="size-6" />
           </div>
           <div className="space-y-1">
-            <h1 className="font-heading text-2xl leading-snug font-medium">
-              Đăng nhập
-            </h1>
-            <CardDescription>
-              Trang quản lý ký túc xá PTIT
-            </CardDescription>
+            <h1 className="font-heading text-2xl leading-snug font-medium">Đăng nhập</h1>
+            <CardDescription>Trang quản lý ký túc xá PTIT</CardDescription>
           </div>
         </CardHeader>
         <CardContent>
-          <form
-            onSubmit={onSubmit}
-            className="space-y-6"
-            aria-busy={isSubmitting}
-            noValidate
-          >
+          <form onSubmit={onSubmit} className="space-y-6" aria-busy={isSubmitting} noValidate>
             <FieldGroup>
-              <FormField
-                label="Tên đăng nhập"
-                htmlFor="username"
-                error={errors.username?.message}
-              >
-                <Input
-                  id="username"
-                  autoComplete="username"
-                  autoFocus
-                  {...register('username')}
-                />
+              <FormField label="Tên đăng nhập" htmlFor="username" error={errors.username?.message}>
+                <Input id="username" autoComplete="username" autoFocus {...register('username')} />
               </FormField>
-              <FormField
-                label="Mật khẩu"
-                htmlFor="password"
-                error={errors.password?.message}
-              >
+              <FormField label="Mật khẩu" htmlFor="password" error={errors.password?.message}>
                 <div className="relative">
                   <Input
                     id="password"
@@ -120,15 +95,18 @@ export default function LoginPage() {
                 </div>
               </FormField>
             </FieldGroup>
-            <Button
-              type="submit"
-              size="lg"
-              className="w-full"
-              disabled={isSubmitting}
-            >
+            <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
             </Button>
           </form>
+          <button
+            type="button"
+            className="mt-3 w-full text-sm text-primary hover:underline"
+            onClick={() => setRecover(true)}
+          >
+            Quên mật khẩu?
+          </button>
+          {recover && <PasswordDialog recovery close={() => setRecover(false)} />}
         </CardContent>
       </Card>
     </div>

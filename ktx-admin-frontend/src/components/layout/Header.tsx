@@ -1,5 +1,7 @@
 import { useNavigate, useLocation } from 'react-router'
-import { LogOut } from 'lucide-react'
+import { useState } from 'react'
+import { PasswordDialog } from '@/features/auth/PasswordDialog'
+import { KeyRound, LogOut } from 'lucide-react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
   DropdownMenu,
@@ -23,6 +25,7 @@ function getInitials(name: string | undefined) {
 
 export function Header() {
   const { user, role, logout } = useAuth()
+  const [changing, setChanging] = useState(false)
   const navigate = useNavigate()
   const { pathname } = useLocation()
 
@@ -57,6 +60,9 @@ export function Header() {
               </span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => setChanging(true)}>
+              <KeyRound /> Đổi mật khẩu
+            </DropdownMenuItem>
             <DropdownMenuItem onSelect={handleLogout}>
               <LogOut />
               Đăng xuất
@@ -64,6 +70,7 @@ export function Header() {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+      {changing && <PasswordDialog close={() => setChanging(false)} />}
     </header>
   )
 }

@@ -1,6 +1,6 @@
 import type { Invoice } from '@/types'
 
-const demo = import.meta.env.VITE_TRANSFER_DEMO === 'true'
+const demo = import.meta.env.VITE_TRANSFER_DEMO !== 'false'
 
 export const transfer = {
   demo,

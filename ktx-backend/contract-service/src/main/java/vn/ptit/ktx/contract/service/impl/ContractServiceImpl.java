@@ -32,7 +32,9 @@ import vn.ptit.ktx.contract.entity.ContractStatus;
 import vn.ptit.ktx.contract.mapper.ContractMapper;
 import vn.ptit.ktx.contract.repository.ContractRepository;
 import vn.ptit.ktx.contract.repository.ContractSpecifications;
+import vn.ptit.ktx.contract.repository.HousingRepository;
 import vn.ptit.ktx.contract.service.ContractService;
+import vn.ptit.ktx.contract.service.HousingRules;
 import vn.ptit.ktx.contract.state.ContractState;
 import vn.ptit.ktx.contract.state.ContractStateFactory;
 
@@ -46,6 +48,8 @@ public class ContractServiceImpl implements ContractService {
             List.of(ContractStatus.ACTIVE, ContractStatus.EXPIRED, ContractStatus.TERMINATED);
 
     private final ContractRepository contractRepository;
+    private final HousingRepository applications;
+    private final HousingRules rules;
     private final ContractMapper contractMapper;
     private final StudentGateway studentGateway;
     private final RoomGateway roomGateway;
@@ -56,33 +60,40 @@ public class ContractServiceImpl implements ContractService {
         if (!request.getEndDate().isAfter(request.getStartDate())) {
             throw new BusinessException("End date must be after start date");
         }
-        if (!request.getEndDate().isAfter(LocalDate.now())) {
+        if (!request.getEndDate().isAfter(rules.today())) {
             throw new BusinessException("End date must be in the future");
         }
         StudentInfo student = studentGateway.getStudent(request.getStudentId());
         RoomInfo room = roomGateway.getRoom(request.getRoomId());
         ensureRoomAcceptsStudent(room, student);
+        if (applications.existsByStudentIdAndStatus(student.getId(), "WAITING")) {
+            throw new BusinessException("Hãy xử lý đơn đăng ký đang chờ trước khi lập hợp đồng", HttpStatus.CONFLICT);
+        }
         if (contractRepository.existsByStudentIdAndStatusIn(student.getId(), OPEN_STATUSES)) {
             throw new BusinessException("Student already has an open contract", HttpStatus.CONFLICT);
         }
 
+        rules.requireOpenPeriod(room.getId(), request.getStartDate(), request.getEndDate());
         Contract contract = new Contract();
         contract.setContractCode(generateCode());
         contract.setStudentId(student.getId());
         contract.setRoomId(room.getId());
+        contract.setStudentName(student.getFullName());
+        contract.setStudentCode(student.getStudentCode());
+        contract.setRoomNumber(room.getRoomNumber());
+        contract.setBuildingName(room.getBuildingName());
         contract.setStartDate(request.getStartDate());
         contract.setEndDate(request.getEndDate());
         contract.setMonthlyFee(room.getPricePerMonth());
         contract.setDeposit(request.getDeposit() == null ? BigDecimal.ZERO : request.getDeposit());
         contract.setStatus(ContractStatus.PENDING);
 
-        roomGateway.increaseOccupancy(room.getId());
-        Contract saved;
-        try {
-            saved = contractRepository.saveAndFlush(contract);
-        } catch (RuntimeException e) {
+        Contract saved = contractRepository.saveAndFlush(contract);
+        RoomInfo held = roomGateway.increaseOccupancy(room.getId());
+        if (held.getPricePerMonth().compareTo(contract.getMonthlyFee()) != 0
+                || (!"ANY".equals(held.getGenderRestriction()) && !student.getGender().equals(held.getGenderRestriction()))) {
             roomGateway.decreaseOccupancy(room.getId());
-            throw e;
+            throw new BusinessException("Điều kiện phòng vừa thay đổi, vui lòng chọn lại", HttpStatus.CONFLICT);
         }
         return toEnrichedResponse(saved);
     }
@@ -112,7 +123,9 @@ public class ContractServiceImpl implements ContractService {
     @Override
     @Transactional
     public ContractResponse approve(Long id) {
-        Contract contract = findOrThrow(id);
+        Contract contract = lockContract(id);
+        if (contract.getEndDate().isBefore(rules.today())) throw new BusinessException("Hợp đồng đã quá hạn");
+        rules.requireOpenPeriod(contract.getRoomId(), contract.getStartDate(), contract.getEndDate());
         contract.setStatus(ContractStateFactory.of(contract.getStatus()).approve());
         return toEnrichedResponse(contractRepository.save(contract));
     }
@@ -120,32 +133,40 @@ public class ContractServiceImpl implements ContractService {
     @Override
     @Transactional
     public ContractResponse terminate(Long id) {
-        Contract contract = findOrThrow(id);
+        Contract contract = lockContract(id);
         ContractState current = ContractStateFactory.of(contract.getStatus());
         ContractStatus next = current.terminate();
-        releaseRoomSlot(contract, current);
         if (contract.getStatus() == ContractStatus.ACTIVE) {
-            LocalDate today = LocalDate.now();
-            contract.setActualEndDate(today.isBefore(contract.getEndDate()) ? today : contract.getEndDate());
+            LocalDate today = rules.today();
+            if (today.isBefore(contract.getStartDate())) {
+                contract.setActualEndDate(null);
+            } else {
+                contract.setActualEndDate(today.isBefore(contract.getEndDate()) ? today : contract.getEndDate());
+            }
         }
         contract.setStatus(next);
-        return toEnrichedResponse(contractRepository.save(contract));
+        contractRepository.saveAndFlush(contract);
+        releaseRoomSlot(contract, current);
+        return toEnrichedResponse(contract);
     }
 
     @Override
     @Transactional
     public ContractResponse expire(Long id) {
-        Contract contract = findOrThrow(id);
+        Contract contract = lockContract(id);
         ContractState current = ContractStateFactory.of(contract.getStatus());
+        if (!contract.getEndDate().isBefore(rules.today())) throw new BusinessException("Hợp đồng chưa hết hạn");
         ContractStatus next = current.expire();
-        releaseRoomSlot(contract, current);
         contract.setStatus(next);
-        return toEnrichedResponse(contractRepository.save(contract));
+        contractRepository.saveAndFlush(contract);
+        releaseRoomSlot(contract, current);
+        return toEnrichedResponse(contract);
     }
 
     @Override
     public boolean hasOpenContract(Long studentId) {
-        return contractRepository.existsByStudentIdAndStatusIn(studentId, OPEN_STATUSES);
+        return contractRepository.existsByStudentIdAndStatusIn(studentId, OPEN_STATUSES)
+                || applications.existsByStudentIdAndStatus(studentId, "WAITING");
     }
 
     @Override
@@ -188,7 +209,7 @@ public class ContractServiceImpl implements ContractService {
     }
 
     private List<Long> findEndedIds(ContractStatus status) {
-        return contractRepository.findByStatusAndEndDateBefore(status, LocalDate.now()).stream()
+        return contractRepository.findByStatusAndEndDateBefore(status, rules.today()).stream()
                 .map(Contract::getId)
                 .toList();
     }
@@ -210,7 +231,7 @@ public class ContractServiceImpl implements ContractService {
     }
 
     private void enrich(List<ContractResponse> responses) {
-        if (responses.isEmpty()) {
+        if (responses.stream().allMatch(r -> r.getStudentName() != null && r.getRoomNumber() != null)) {
             return;
         }
         Set<Long> studentIds = responses.stream().map(ContractResponse::getStudentId).collect(Collectors.toSet());
@@ -219,12 +240,12 @@ public class ContractServiceImpl implements ContractService {
         Map<Long, RoomInfo> rooms = roomGateway.findByIds(roomIds);
         for (ContractResponse response : responses) {
             StudentInfo student = students.get(response.getStudentId());
-            if (student != null) {
+            if (student != null && response.getStudentName() == null) {
                 response.setStudentCode(student.getStudentCode());
                 response.setStudentName(student.getFullName());
             }
             RoomInfo room = rooms.get(response.getRoomId());
-            if (room != null) {
+            if (room != null && response.getRoomNumber() == null) {
                 response.setRoomNumber(room.getRoomNumber());
                 response.setBuildingName(room.getBuildingName());
             }
@@ -248,9 +269,13 @@ public class ContractServiceImpl implements ContractService {
     }
 
     private String generateCode() {
-        String date = LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE);
+        String date = rules.today().format(DateTimeFormatter.BASIC_ISO_DATE);
         String suffix = UUID.randomUUID().toString().substring(0, 6).toUpperCase(Locale.ROOT);
         return "HD" + date + "-" + suffix;
+    }
+
+    private Contract lockContract(Long id) {
+        return contractRepository.lock(id).orElseThrow(() -> new ResourceNotFoundException("Contract", id));
     }
 
     private Contract findOrThrow(Long id) {

@@ -55,7 +55,7 @@ public class UserService {
         if (request.password().getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new BusinessException("Mật khẩu vượt quá 72 byte", HttpStatus.BAD_REQUEST);
         }
-        if (users.existsByUsername(request.username()) || users.existsByEmail(request.email())) {
+        if (users.existsByUsername(request.username()) || users.existsByEmailIgnoreCase(request.email())) {
             throw new BusinessException("Tên đăng nhập hoặc email đã tồn tại", HttpStatus.CONFLICT);
         }
         User user = new User();

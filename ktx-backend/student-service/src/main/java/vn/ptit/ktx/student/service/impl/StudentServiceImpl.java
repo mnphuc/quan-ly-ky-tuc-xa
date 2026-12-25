@@ -68,8 +68,25 @@ public class StudentServiceImpl implements StudentService {
                 && studentRepository.existsByStudentCodeAndIdNot(request.getStudentCode().trim(), id)) {
             throw new BusinessException("Student code already exists", HttpStatus.CONFLICT);
         }
+        if (request.getGender() != null && request.getGender() != student.getGender()
+                && contractGateway.hasOpenContract(id)) {
+            throw new BusinessException("Không thể đổi giới tính khi có hợp đồng hoặc đơn đang xử lý", HttpStatus.CONFLICT);
+        }
+        if (student.getUserId() != null && request.getStudentCode() != null
+                && !student.getStudentCode().equals(request.getStudentCode().trim())) {
+            throw new BusinessException("Không thể đổi mã sinh viên đã liên kết tài khoản", HttpStatus.CONFLICT);
+        }
+        boolean sync = student.getUserId() != null && (request.getFullName() != null || request.getEmail() != null);
         studentMapper.applyUpdate(student, request);
-        return studentMapper.toResponse(studentRepository.save(student));
+        studentRepository.saveAndFlush(student);
+        if (sync) {
+            if (student.getEmail() == null || student.getEmail().isBlank()) {
+                throw new BusinessException("Tài khoản sinh viên cần có email");
+            }
+            authGateway.syncAccount(student.getUserId(), new StudentAccountRequest(
+                    student.getStudentCode(), student.getFullName(), student.getEmail()));
+        }
+        return studentMapper.toResponse(student);
     }
 
     @Override

@@ -169,7 +169,7 @@ function InvoiceGenerateForm({
                   value={field.value}
                   onChange={field.onChange}
                   options={contractOptions}
-                  placeholder="Chọn hợp đồng đang hiệu lực hoặc đã hết hạn"
+                  placeholder="Chọn hợp đồng có thời gian lưu trú"
                 />
               )}
             />
@@ -275,8 +275,8 @@ export function InvoiceGenerateDialog({
   contracts,
   getContractLabel,
 }: InvoiceGenerateDialogProps) {
-  const activeContracts = contracts.filter(isBillable)
-  const contractOptions = activeContracts.map((contract) => ({
+  const billableContracts = contracts.filter(isBillable)
+  const contractOptions = billableContracts.map((contract) => ({
       value: String(contract.id),
       label: getContractLabel(contract),
     }))
@@ -289,11 +289,11 @@ export function InvoiceGenerateDialog({
           <DialogDescription>
             Nhập chỉ số điện nước của phòng để hệ thống lưu chỉ số và tính tiền hàng tháng.
             Tiền điện được tính bậc thang theo định mức 4 người một hộ, rồi chia cho
-            các sinh viên theo số ngày ở trong kỳ.
+            các sinh viên theo số ngày ở trong kỳ. Khi chuyển phòng, lập riêng hóa đơn cho từng phòng đã ở.
           </DialogDescription>
         </DialogHeader>
         <InvoiceGenerateForm
-          contracts={activeContracts}
+          contracts={billableContracts}
           contractOptions={contractOptions}
           onClose={() => onOpenChange(false)}
         />

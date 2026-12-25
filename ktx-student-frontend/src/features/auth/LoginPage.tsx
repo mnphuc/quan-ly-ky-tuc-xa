@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { PasswordDialog } from './PasswordDialog'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
@@ -7,13 +9,7 @@ import { z } from 'zod'
 import { getErrorMessage } from '@/api/client'
 import { FormField } from '@/components/common/FormField'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { useAuth } from '@/hooks/useAuth'
@@ -26,6 +22,7 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>
 
 export default function LoginPage() {
+  const [recover, setRecover] = useState(false)
   const { isAuthenticated, login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -38,8 +35,7 @@ export default function LoginPage() {
     defaultValues: { username: '', password: '' },
   })
 
-  const redirectTo =
-    (location.state as { from?: string } | null)?.from ?? '/'
+  const redirectTo = (location.state as { from?: string } | null)?.from ?? '/'
 
   if (isAuthenticated) {
     return <Navigate to={redirectTo} replace />
@@ -64,31 +60,16 @@ export default function LoginPage() {
           </div>
           <div className="space-y-1">
             <CardTitle className="text-2xl">Đăng nhập</CardTitle>
-            <CardDescription>
-              Cổng sinh viên ký túc xá PTIT
-            </CardDescription>
+            <CardDescription>Cổng sinh viên ký túc xá PTIT</CardDescription>
           </div>
         </CardHeader>
         <CardContent>
           <form onSubmit={onSubmit} className="space-y-6">
             <FieldGroup>
-              <FormField
-                label="Tên đăng nhập"
-                htmlFor="username"
-                error={errors.username?.message}
-              >
-                <Input
-                  id="username"
-                  autoComplete="username"
-                  autoFocus
-                  {...register('username')}
-                />
+              <FormField label="Tên đăng nhập" htmlFor="username" error={errors.username?.message}>
+                <Input id="username" autoComplete="username" autoFocus {...register('username')} />
               </FormField>
-              <FormField
-                label="Mật khẩu"
-                htmlFor="password"
-                error={errors.password?.message}
-              >
+              <FormField label="Mật khẩu" htmlFor="password" error={errors.password?.message}>
                 <Input
                   id="password"
                   type="password"
@@ -102,14 +83,19 @@ export default function LoginPage() {
             </Button>
             <p className="text-center text-sm text-muted-foreground">
               Chưa có tài khoản?{' '}
-              <Link
-                to="/register"
-                className="font-medium text-primary hover:underline"
-              >
+              <Link to="/register" className="font-medium text-primary hover:underline">
                 Đăng ký
               </Link>
             </p>
           </form>
+          <button
+            type="button"
+            className="mt-3 w-full text-sm text-primary hover:underline"
+            onClick={() => setRecover(true)}
+          >
+            Quên mật khẩu?
+          </button>
+          {recover && <PasswordDialog recovery close={() => setRecover(false)} />}
         </CardContent>
       </Card>
     </div>

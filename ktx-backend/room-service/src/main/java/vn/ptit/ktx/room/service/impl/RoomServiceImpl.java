@@ -1,5 +1,6 @@
 package vn.ptit.ktx.room.service.impl;
 
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -49,11 +50,15 @@ public class RoomServiceImpl implements RoomService {
     @Override
     @Transactional
     public RoomResponse update(Long id, RoomRequest request) {
-        Room room = findRoom(id);
+        Room room = findForUpdate(id);
         Building building = findBuilding(request.getBuildingId());
         if (roomRepository.existsByBuildingIdAndRoomNumberAndIdNot(
                 building.getId(), request.getRoomNumber().trim(), id)) {
             throw new BusinessException("Room number already exists in this building", HttpStatus.CONFLICT);
+        }
+        if (room.getCurrentOccupancy() > 0 && (!building.getId().equals(room.getBuilding().getId())
+                || request.getStatus() == RoomStatus.MAINTENANCE)) {
+            throw new BusinessException("Không thể đổi tòa hoặc bảo trì phòng còn người ở hoặc giữ chỗ", HttpStatus.CONFLICT);
         }
         if (request.getCapacity() < room.getCurrentOccupancy()) {
             throw new BusinessException("Capacity cannot be lower than current occupancy");
@@ -113,11 +118,27 @@ public class RoomServiceImpl implements RoomService {
     @Override
     @Transactional
     public void delete(Long id) {
-        Room room = findRoom(id);
+        Room room = findForUpdate(id);
         if (room.getCurrentOccupancy() > 0) {
             throw new BusinessException("Cannot delete a room that still has occupants", HttpStatus.CONFLICT);
         }
         roomRepository.delete(room);
+    }
+
+    @Override
+    @Transactional
+    public void transfer(Long from, Long to, String gender, BigDecimal fee) {
+        if (from.equals(to)) throw new BusinessException("Hai phòng phải khác nhau");
+        Room first = findForUpdate(Math.min(from, to));
+        Room second = findForUpdate(Math.max(from, to));
+        Room source = first.getId().equals(from) ? first : second;
+        Room target = first == source ? second : first;
+        String rule = target.getBuilding().getGenderRestriction().name();
+        if ((!rule.equals("ANY") && !rule.equals(gender)) || target.getPricePerMonth().compareTo(fee) != 0) {
+            throw new BusinessException("Điều kiện phòng đã thay đổi");
+        }
+        target.increaseOccupancy();
+        source.decreaseOccupancy();
     }
 
     private Room findRoom(Long id) {
@@ -129,6 +150,6 @@ public class RoomServiceImpl implements RoomService {
     }
 
     private Building findBuilding(Long id) {
-        return buildingRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Building", id));
+        return buildingRepository.lock(id).orElseThrow(() -> new ResourceNotFoundException("Building", id));
     }
 }

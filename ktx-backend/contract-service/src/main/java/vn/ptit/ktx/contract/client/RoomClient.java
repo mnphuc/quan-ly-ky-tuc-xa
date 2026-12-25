@@ -1,5 +1,6 @@
 package vn.ptit.ktx.contract.client;
 
+import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +18,10 @@ public interface RoomClient {
 
     @GetMapping("/batch")
     ApiResponse<List<RoomInfo>> getByIds(@RequestParam("ids") List<Long> ids);
+
+    @PutMapping("/{id}/occupancy/transfer")
+    ApiResponse<Void> transfer(@PathVariable("id") Long id, @RequestParam("to") Long to,
+            @RequestParam("gender") String gender, @RequestParam("fee") BigDecimal fee);
 
     @PutMapping("/{id}/occupancy/increase")
     ApiResponse<RoomInfo> increaseOccupancy(@PathVariable("id") Long id);

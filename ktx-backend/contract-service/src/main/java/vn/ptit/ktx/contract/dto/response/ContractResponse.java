@@ -24,6 +24,8 @@ public class ContractResponse {
     private BigDecimal monthlyFee;
     private BigDecimal deposit;
     private String status;
+    private boolean transferIn;
+    private boolean transferOut;
     private String signedFileName;
     private Long signedFileSize;
     private LocalDateTime signedUploadedAt;

@@ -1,6 +1,7 @@
 package vn.ptit.ktx.billing.service.impl;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -36,6 +37,7 @@ import vn.ptit.ktx.billing.repository.InvoiceSpecifications;
 import vn.ptit.ktx.billing.repository.UtilityAllocationRepository;
 import vn.ptit.ktx.billing.service.InvoiceService;
 import vn.ptit.ktx.billing.service.RoomUtilityBillService;
+import vn.ptit.ktx.billing.service.UtilityReadingService;
 import vn.ptit.ktx.billing.strategy.FeeStrategyFactory;
 import vn.ptit.ktx.billing.strategy.FeeType;
 import vn.ptit.ktx.common.dto.PageResponse;
@@ -51,6 +53,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     private static final Set<String> BILLABLE_STATUSES = Set.of("ACTIVE", "EXPIRED", "TERMINATED");
 
     private final InvoiceRepository invoiceRepository;
+    private final UtilityReadingService readings;
     private final RoomUtilityBillService roomUtilityBillService;
     private final UtilityAllocationRepository utilityAllocationRepository;
     private final ContractGateway contractGateway;
@@ -64,7 +67,8 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Transactional
     public InvoiceResponse generate(GenerateInvoiceRequest request) {
         ContractInfo contract = contractGateway.getContract(request.getContractId());
-        if (!BILLABLE_STATUSES.contains(contract.getStatus())) {
+        if (!BILLABLE_STATUSES.contains(contract.getStatus())
+                || ("TERMINATED".equals(contract.getStatus()) && contract.getActualEndDate() == null)) {
             throw new BusinessException(
                     "Invoices can only be generated for active, expired or terminated contracts",
                     HttpStatus.CONFLICT);
@@ -80,6 +84,14 @@ public class InvoiceServiceImpl implements InvoiceService {
                 contract.getId(), request.getMonth(), request.getYear())) {
             throw new BusinessException("Invoice already exists for this contract and period", HttpStatus.CONFLICT);
         }
+        var reading = request.getReading();
+        if (reading != null) {
+            if (!contract.getRoomId().equals(reading.getRoomId()) || !request.getYear().equals(reading.getYear())
+                    || !request.getMonth().equals(reading.getMonth())) {
+                throw new BusinessException("Phòng và kỳ điện nước phải trùng với hóa đơn");
+            }
+            readings.save(reading);
+        }
         RoomUtilityBill bill = roomUtilityBillService.getOrFinalize(
                 contract.getRoomId(), request.getMonth(), request.getYear());
         UtilityAllocation allocation = utilityAllocationRepository
@@ -94,6 +106,14 @@ public class InvoiceServiceImpl implements InvoiceService {
         BigDecimal serviceFee = feeStrategyFactory.getStrategy(FeeType.SERVICE)
                 .calculate(BigDecimal.ONE, BigDecimal.ONE);
 
+        if ((contract.isTransferIn() && YearMonth.from(contract.getStartDate()).equals(period))
+                || (contract.isTransferOut() && YearMonth.from(occupiedUntil).equals(period))) {
+            BigDecimal days = BigDecimal.valueOf(allocation.getDaysStayed());
+            BigDecimal length = BigDecimal.valueOf(period.lengthOfMonth());
+            roomFee = roomFee.multiply(days).divide(length, 0, RoundingMode.HALF_UP);
+            serviceFee = serviceFee.multiply(days).divide(length, 0, RoundingMode.HALF_UP);
+        }
+
         Invoice invoice = new Invoice();
         invoice.setInvoiceCode(generateCode(request.getMonth(), request.getYear()));
         invoice.setContractId(contract.getId());
@@ -101,6 +121,10 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoice.setStudentId(contract.getStudentId());
         invoice.setMonth(request.getMonth());
         invoice.setYear(request.getYear());
+        invoice.setStudentName(contract.getStudentName());
+        invoice.setStudentCode(contract.getStudentCode());
+        invoice.setRoomNumber(contract.getRoomNumber());
+        invoice.setBuildingName(contract.getBuildingName());
         invoice.setRoomFee(roomFee);
         invoice.setElectricityFee(electricityFee);
         invoice.setWaterFee(waterFee);
@@ -143,13 +167,14 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     @Transactional
-    public InvoiceResponse pay(Long id) {
-        Invoice invoice = findOrThrow(id);
+    public InvoiceResponse pay(Long id, Long userId) {
+        Invoice invoice = invoiceRepository.lock(id).orElseThrow(() -> new ResourceNotFoundException("Invoice", id));
         if (invoice.getStatus() == InvoiceStatus.PAID) {
             throw new BusinessException("Invoice has already been paid", HttpStatus.CONFLICT);
         }
         invoice.setStatus(InvoiceStatus.PAID);
-        invoice.setPaidAt(LocalDateTime.now());
+        invoice.setPaidAt(LocalDateTime.now(BillingProperties.ZONE_ID));
+        invoice.setPaidBy(userId);
         return toEnrichedResponse(invoiceRepository.save(invoice));
     }
 
@@ -184,7 +209,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     private void enrich(List<InvoiceResponse> responses) {
-        if (responses.isEmpty()) {
+        if (responses.stream().allMatch(r -> r.getStudentName() != null && r.getRoomNumber() != null)) {
             return;
         }
         Set<Long> studentIds = responses.stream().map(InvoiceResponse::getStudentId).collect(Collectors.toSet());
@@ -193,12 +218,12 @@ public class InvoiceServiceImpl implements InvoiceService {
         Map<Long, RoomInfo> rooms = roomGateway.findByIds(roomIds);
         for (InvoiceResponse response : responses) {
             StudentInfo student = students.get(response.getStudentId());
-            if (student != null) {
+            if (student != null && response.getStudentName() == null) {
                 response.setStudentCode(student.getStudentCode());
                 response.setStudentName(student.getFullName());
             }
             RoomInfo room = rooms.get(response.getRoomId());
-            if (room != null) {
+            if (room != null && response.getRoomNumber() == null) {
                 response.setRoomNumber(room.getRoomNumber());
                 response.setBuildingName(room.getBuildingName());
             }

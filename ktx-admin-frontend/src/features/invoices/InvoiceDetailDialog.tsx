@@ -71,6 +71,7 @@ export function InvoiceDetailDialog({
               <Separator />
               <Row label="Hạn thanh toán" value={formatDate(invoice.dueDate)} />
               <Row label="Ngày thanh toán" value={formatDateTime(invoice.paidAt)} />
+              {invoice.paidBy && <Row label="Người xác nhận" value={`Tài khoản #${invoice.paidBy}`} />}
             </div>
           </>
         )}

@@ -46,7 +46,7 @@ public class RoomUtilityBillServiceImpl implements RoomUtilityBillService {
     }
 
     private RoomUtilityBill finalizeBill(Long roomId, int month, int year) {
-        UtilityReading reading = utilityReadingRepository.findByRoomIdAndMonthAndYear(roomId, month, year)
+        UtilityReading reading = utilityReadingRepository.lockPeriod(roomId, month, year)
                 .orElseThrow(() -> new BusinessException(
                         "Utility reading for this room and period has not been recorded"));
 

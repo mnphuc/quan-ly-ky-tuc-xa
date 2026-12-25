@@ -7,6 +7,8 @@ import DashboardPage from '@/features/dashboard/DashboardPage'
 import MyInvoicesPage from '@/features/invoices/MyInvoicesPage'
 import { ProtectedRoute } from './ProtectedRoute'
 
+import ApplicationsPage from '@/features/ApplicationsPage'
+
 export function AppRoutes() {
   return (
     <Routes>
@@ -15,6 +17,7 @@ export function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route index element={<DashboardPage />} />
+          <Route path="applications" element={<ApplicationsPage />} />
           <Route path="my-contract" element={<MyContractPage />} />
           <Route path="my-invoices" element={<MyInvoicesPage />} />
         </Route>

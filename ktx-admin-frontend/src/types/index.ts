@@ -204,9 +204,11 @@ export interface Invoice {
   status: InvoiceStatus
   dueDate: string
   paidAt: string | null
+  paidBy?: number | null
 }
 
 export interface GenerateInvoiceRequest {
+  reading?: UtilityReadingRequest
   contractId: number
   month: number
   year: number

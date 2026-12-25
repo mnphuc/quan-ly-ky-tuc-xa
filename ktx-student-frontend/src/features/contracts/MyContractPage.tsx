@@ -67,7 +67,7 @@ export default function MyContractPage() {
                   <CalendarRange className="size-4 text-muted-foreground" />
                   <span>
                     {formatDate(contract.startDate)} -{' '}
-                    {formatDate(contract.endDate)}
+                    {formatDate(contract.actualEndDate ?? contract.endDate)}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">

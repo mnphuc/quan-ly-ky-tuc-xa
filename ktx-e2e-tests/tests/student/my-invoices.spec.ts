@@ -60,6 +60,16 @@ test.describe('Sinh viên - Hóa đơn của tôi', () => {
     )
   })
 
+  test('VietQR mô phỏng không tự ghi nhận thanh toán', async ({ page, api, studentAccount }) => {
+    const { invoice } = await seedInvoice(api, studentAccount)
+    await page.goto('/my-invoices')
+    await rowAction(page, tableRow(page, invoice.invoiceCode), 'Xem chi tiết')
+    await page.getByRole('button', { name: 'Chuyển khoản bằng VietQR' }).click()
+    await expect(page.getByText('Mã QR demo · Không chuyển tiền')).toBeVisible()
+    await expect(page.getByRole('dialog').locator('svg title')).toHaveText('Mã VietQR cho hóa đơn ' + invoice.invoiceCode)
+    expect((await api.listInvoices({ contractId: invoice.contractId })).content[0].status).toBe('UNPAID')
+  })
+
   test('[TC_SINV_04] Sinh viên không tự thanh toán, chờ cán bộ xác nhận', async ({ page, api, studentAccount }) => {
     const { invoice } = await seedInvoice(api, studentAccount)
     await page.goto('/my-invoices')

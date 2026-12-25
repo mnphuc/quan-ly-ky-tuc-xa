@@ -27,9 +27,10 @@ export function useSaveStudent(onDone: () => void) {
       toast.success(
         variables.id
           ? 'Cập nhật sinh viên thành công'
-          : 'Thêm sinh viên thành công, mật khẩu đã được gửi tới email sinh viên',
+          : 'Thêm sinh viên thành công. Quản trị viên cấp mã đặt mật khẩu tại mục Người dùng.',
       )
       queryClient.invalidateQueries({ queryKey: ['students'] })
+      queryClient.invalidateQueries({ queryKey: ['users'] })
       onDone()
     },
     onError: (error) => toast.error(getErrorMessage(error)),
@@ -44,6 +45,7 @@ export function useImportStudents() {
       if (result.successCount > 0) {
         toast.success(`Đã nhập ${result.successCount} sinh viên`)
         queryClient.invalidateQueries({ queryKey: ['students'] })
+        queryClient.invalidateQueries({ queryKey: ['users'] })
       }
       if (result.failedCount > 0) {
         toast.warning(`${result.failedCount} dòng không hợp lệ`)
@@ -68,6 +70,7 @@ export function useDeleteStudent(onDone: () => void) {
     onSuccess: () => {
       toast.success('Đã xóa sinh viên')
       queryClient.invalidateQueries({ queryKey: ['students'] })
+      queryClient.invalidateQueries({ queryKey: ['users'] })
       onDone()
     },
     onError: (error) => toast.error(getErrorMessage(error)),

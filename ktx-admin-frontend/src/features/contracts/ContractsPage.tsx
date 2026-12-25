@@ -85,7 +85,7 @@ export default function ContractsPage() {
     {
       key: 'period',
       header: 'Thời hạn',
-      cell: (row) => `${formatDate(row.startDate)} - ${formatDate(row.endDate)}`,
+      cell: (row) => `${formatDate(row.startDate)} - ${formatDate(row.actualEndDate ?? row.endDate)}`,
     },
     {
       key: 'monthlyFee',

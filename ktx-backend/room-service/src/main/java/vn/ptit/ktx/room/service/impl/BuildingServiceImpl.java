@@ -37,9 +37,17 @@ public class BuildingServiceImpl implements BuildingService {
     @Override
     @Transactional
     public BuildingResponse update(Long id, BuildingRequest request) {
-        Building building = findOrThrow(id);
+        Building building = buildingRepository.lock(id).orElseThrow(() -> new ResourceNotFoundException("Building", id));
         if (buildingRepository.existsByCodeAndIdNot(request.getCode().trim(), id)) {
             throw new BusinessException("Building code already exists", HttpStatus.CONFLICT);
+        }
+        if (roomRepository.existsByBuildingIdAndFloorGreaterThan(id, request.getFloors())) {
+            throw new BusinessException("Số tầng mới thấp hơn tầng của phòng hiện có", HttpStatus.CONFLICT);
+        }
+        if (building.getGenderRestriction() != request.getGenderRestriction()
+                && !"ANY".equals(request.getGenderRestriction().name())
+                && roomRepository.existsByBuildingIdAndCurrentOccupancyGreaterThan(id, 0)) {
+            throw new BusinessException("Không thể giới hạn lại giới tính khi tòa còn người ở hoặc giữ chỗ", HttpStatus.CONFLICT);
         }
         buildingMapper.apply(building, request);
         return buildingMapper.toResponse(buildingRepository.save(building));
@@ -58,7 +66,7 @@ public class BuildingServiceImpl implements BuildingService {
     @Override
     @Transactional
     public void delete(Long id) {
-        Building building = findOrThrow(id);
+        Building building = buildingRepository.lock(id).orElseThrow(() -> new ResourceNotFoundException("Building", id));
         if (roomRepository.existsByBuildingId(id)) {
             throw new BusinessException("Cannot delete a building that still has rooms", HttpStatus.CONFLICT);
         }

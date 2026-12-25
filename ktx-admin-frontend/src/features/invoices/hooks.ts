@@ -56,8 +56,7 @@ export function useGenerateInvoice(onDone: () => void) {
       year,
       ...reading
     }: GenerateInvoiceInput) => {
-      await utilityReadingsApi.save({ ...reading, month, year })
-      return invoicesApi.generate({ contractId, month, year })
+      return invoicesApi.generate({ contractId, month, year, reading: { ...reading, month, year } })
     },
     onSuccess: () => {
       toast.success('Tạo hóa đơn thành công')

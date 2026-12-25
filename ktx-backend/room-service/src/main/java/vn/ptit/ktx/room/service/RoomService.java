@@ -1,5 +1,6 @@
 package vn.ptit.ktx.room.service;
 
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +27,8 @@ public interface RoomService {
     RoomResponse increaseOccupancy(Long id);
 
     RoomResponse decreaseOccupancy(Long id);
+
+    void transfer(Long from, Long to, String gender, BigDecimal fee);
 
     void delete(Long id);
 }

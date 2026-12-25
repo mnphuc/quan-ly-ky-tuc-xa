@@ -7,14 +7,14 @@ import { ProtectedRoute } from './ProtectedRoute'
 const UsersPage = lazy(() => import('@/features/users/UsersPage'))
 const LoginPage = lazy(() => import('@/features/auth/LoginPage'))
 const BuildingsPage = lazy(() => import('@/features/buildings/BuildingsPage'))
-const ContractPrintPage = lazy(
-  () => import('@/features/contracts/ContractPrintPage'),
-)
+const ContractPrintPage = lazy(() => import('@/features/contracts/ContractPrintPage'))
 const ContractsPage = lazy(() => import('@/features/contracts/ContractsPage'))
 const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage'))
 const InvoicesPage = lazy(() => import('@/features/invoices/InvoicesPage'))
 const RoomsPage = lazy(() => import('@/features/rooms/RoomsPage'))
 const StudentsPage = lazy(() => import('@/features/students/StudentsPage'))
+
+const ApplicationsPage = lazy(() => import('@/features/ApplicationsPage'))
 
 export function AppRoutes() {
   return (
@@ -25,6 +25,7 @@ export function AppRoutes() {
           <Route path="contracts/:id/print" element={<ContractPrintPage />} />
           <Route element={<AppLayout />}>
             <Route index element={<DashboardPage />} />
+            <Route path="applications" element={<ApplicationsPage />} />
             <Route element={<ProtectedRoute adminOnly />}>
               <Route path="users" element={<UsersPage />} />
             </Route>

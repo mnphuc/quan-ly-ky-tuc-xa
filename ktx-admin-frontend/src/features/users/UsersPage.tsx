@@ -2,7 +2,15 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Lock, LockOpen, Plus, ShieldCheck } from 'lucide-react'
 import { toast } from 'sonner'
-import { getErrorMessage } from '@/api/client'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog'
+import { KeyRound } from 'lucide-react'
+import { apiClient, unwrap, getErrorMessage } from '@/api/client'
 import { usersApi, type StaffRole } from '@/api/users'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DataTable, type Column } from '@/components/common/DataTable'
@@ -28,6 +36,11 @@ export default function UsersPage() {
   const [role, setRole] = useState('all')
   const [status, setStatus] = useState('all')
   const [creating, setCreating] = useState(false)
+  const [recovery, setRecovery] = useState<User | null>(null)
+  const issue = useMutation({
+    mutationFn: (id: number) => unwrap<string>(apiClient.post('/auth/users/' + id + '/recovery')),
+    gcTime: 0,
+  })
   const [change, setChange] = useState<Change | null>(null)
   const keyword = useDebounce(search.trim())
   const params = {
@@ -97,6 +110,15 @@ export default function UsersPage() {
             label={row.username}
             actions={[
               {
+                label: 'Cấp mã khôi phục',
+                icon: <KeyRound />,
+                hidden: !row.enabled,
+                onSelect: () => {
+                  issue.reset()
+                  setRecovery(row)
+                },
+              },
+              {
                 label: 'Đổi vai trò',
                 icon: <ShieldCheck />,
                 hidden: row.role === 'STUDENT',
@@ -117,6 +139,47 @@ export default function UsersPage() {
 
   return (
     <>
+      {recovery && (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open && !issue.isPending) {
+              issue.reset()
+              setRecovery(null)
+            }
+          }}
+        >
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{issue.data ? 'Email mô phỏng' : 'Cấp mã khôi phục'}</DialogTitle>
+              <DialogDescription>
+                {recovery.username} · {recovery.email}
+              </DialogDescription>
+            </DialogHeader>
+            {issue.data ? (
+              <>
+                <code className="rounded bg-muted p-3 text-center text-lg select-all">
+                  {issue.data}
+                </code>
+                <p className="text-sm">
+                  Mã chỉ hiện một lần, có hiệu lực 15 phút. Người dùng chọn “Quên mật khẩu?” tại
+                  trang đăng nhập để đặt mật khẩu mới.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-sm">
+                  Mã mới sẽ thay thế mã cũ. Chỉ chuyển mã cho chủ tài khoản đã xác minh.
+                </p>
+                {issue.isError && <p role="alert">{getErrorMessage(issue.error)}</p>}
+                <Button disabled={issue.isPending} onClick={() => issue.mutate(recovery.id)}>
+                  Tạo mã
+                </Button>
+              </>
+            )}
+          </DialogContent>
+        </Dialog>
+      )}
       <PageHeader
         title="Người dùng"
         description="Quản lý tài khoản và phân quyền nhân sự. Tạo tài khoản sinh viên tại mục Sinh viên."
