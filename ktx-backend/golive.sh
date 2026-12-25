@@ -30,7 +30,10 @@ case "$KTX_SERVICE" in
         ;;
     student-service)  dependencies="auth contract" ;;
     room-service)     dependencies="" ;;
-    contract-service) dependencies="student room billing" ;;
+    contract-service)
+        : "${BILLING_SERVICE_URL:?Missing BILLING_SERVICE_URL for contract-service}"
+        dependencies="student room billing"
+        ;;
     billing-service)  dependencies="student room contract" ;;
     *)
         echo "Unknown KTX_SERVICE: $KTX_SERVICE" >&2

@@ -40,6 +40,7 @@ pipeline {
       EUREKA_CLIENT_ENABLED = 'false'
       INTERNAL_SECRET = "${INTERNAL_SECRET:?Set a shared INTERNAL_SECRET for all backend services}"
       KTX_SERVICE = "${KTX_SERVICE:?Set KTX_SERVICE to the Maven module name}"
+      BILLING_SERVICE_URL = "${BILLING_SERVICE_URL:-}"
     }
     dir('ktx-backend') {
       sh 'sh golive.sh'
