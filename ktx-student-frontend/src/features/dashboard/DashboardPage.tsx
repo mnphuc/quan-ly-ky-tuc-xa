@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import {
   CircleAlert,
   FileText,
@@ -18,10 +19,10 @@ import {
 } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/hooks/useAuth'
-import { MAX_PAGE_SIZE } from '@/lib/constants'
+import { invoicesApi } from '@/api/invoices'
 import { formatCurrency } from '@/lib/format'
 import { useContracts } from '../contracts/hooks'
-import { useInvoices } from '../invoices/hooks'
+import { StudentProfile } from '../students/StudentProfile'
 import { useMyStudent } from '../students/hooks'
 
 interface StatCardProps {
@@ -86,19 +87,18 @@ function StudentDashboard() {
     { studentId, status: 'ACTIVE', page: 0, size: 1 },
     enabled,
   )
-  const invoices = useInvoices(
-    { studentId, page: 0, size: MAX_PAGE_SIZE },
+  const invoices = useQuery({
+    queryKey: ['invoices', 'summary', studentId],
+    queryFn: invoicesApi.summary,
     enabled,
-  )
+  })
 
   if (student.isError) {
     return <StudentProfileNotice error={student.error} />
   }
 
   const activeContract = contracts.data?.content[0]
-  const unpaid = (invoices.data?.content ?? []).filter(
-    (invoice) => invoice.status !== 'PAID',
-  )
+  const overdue = invoices.data?.overdueCount ?? 0
   const loading = student.isLoading
 
   return (
@@ -119,14 +119,15 @@ function StudentDashboard() {
       />
       <StatCard
         title="Hóa đơn cần thanh toán"
-        value={unpaid.length}
-        hint={`${formatCurrency(unpaid.reduce((sum, invoice) => sum + invoice.totalAmount, 0))} chưa thanh toán`}
+        value={invoices.data?.outstandingCount}
+        hint={`${formatCurrency(invoices.data?.outstandingAmount)} chưa thanh toán${overdue ? ' · ' + overdue + ' hóa đơn quá hạn' : ''}`}
         icon={Receipt}
         loading={loading || invoices.isLoading}
         error={invoices.isError}
         retrying={invoices.isFetching}
         onRetry={() => invoices.refetch()}
       />
+      {student.data && <StudentProfile student={student.data} />}
     </div>
   )
 }

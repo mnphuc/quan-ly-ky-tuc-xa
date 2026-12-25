@@ -1,8 +1,8 @@
 import { SelectInput } from '@/components/common/SelectInput'
 import { useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { apiClient, unwrap, getErrorMessage } from '@/api/client'
+import { apiClient, getErrorMessage } from '@/api/client'
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/format'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -18,39 +18,8 @@ import {
 import { FormField } from '@/components/common/FormField'
 import { PageHeader } from '@/components/common/PageHeader'
 import { DataTable, type Column } from '@/components/common/DataTable'
-import type { PageResponse } from '@/types'
+import { applicationsPath, states, useApplications, type Application } from './applications'
 
-const path = '/contracts/applications'
-const states = {
-  WAITING: 'Chờ duyệt',
-  APPROVED: 'Đã duyệt',
-  REJECTED: 'Từ chối',
-  CANCELLED: 'Đã rút',
-}
-interface Application {
-  id: number
-  studentCode: string
-  studentName: string
-  sourceId: number | null
-  sourceLabel: string | null
-  roomLabel: string
-  monthlyFee: number
-  startDate: string
-  endDate: string
-  reason: string
-  decision: string | null
-  status: keyof typeof states
-  createdAt: string
-  contractId: number | null
-}
-function useApplications(page: number, status?: string) {
-  return useQuery({
-    queryKey: ['applications', page, status],
-    queryFn: () =>
-      unwrap<PageResponse<Application>>(apiClient.get(path, { params: { page, status } })),
-    refetchInterval: 30000,
-  })
-}
 const details: Column<Application>[] = [
   {
     key: 'type',
@@ -129,7 +98,7 @@ export default function ApplicationsPage() {
   const client = useQueryClient()
   const review = useMutation({
     mutationFn: (data: { approve: boolean; note: string; deposit: number }) =>
-      apiClient.put(path + '/' + item?.id + '/review', data),
+      apiClient.put(applicationsPath + '/' + item?.id + '/review', data),
     onSuccess: (_, body) => {
       toast.success(body.approve ? 'Đã duyệt đơn và cập nhật hợp đồng' : 'Đã từ chối đơn')
       setItem(null)

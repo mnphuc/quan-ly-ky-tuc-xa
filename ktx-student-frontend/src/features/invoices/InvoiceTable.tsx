@@ -13,6 +13,7 @@ import { InvoiceDetailDialog } from './InvoiceDetailDialog'
 
 interface InvoiceTableProps {
   data: PageResponse<Invoice> | undefined
+  filtered: boolean
   isLoading: boolean
   page: number
   onPageChange: (page: number) => void
@@ -20,6 +21,7 @@ interface InvoiceTableProps {
 
 export function InvoiceTable({
   data,
+  filtered,
   isLoading,
   page,
   onPageChange,
@@ -82,7 +84,7 @@ export function InvoiceTable({
         data={data?.content}
         rowKey={(row) => row.id}
         isLoading={isLoading}
-        emptyText="Chưa có hóa đơn nào"
+        emptyText={filtered ? 'Không có hóa đơn phù hợp với bộ lọc' : 'Chưa có hóa đơn nào'}
         page={data?.page ?? page}
         totalPages={data?.totalPages}
         totalElements={data?.totalElements}

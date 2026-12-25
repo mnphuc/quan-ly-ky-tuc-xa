@@ -18,6 +18,7 @@ interface SelectInputProps {
   options: SelectOption[]
   placeholder?: string
   disabled?: boolean
+  'aria-label'?: string
 }
 
 export function SelectInput({
@@ -27,10 +28,11 @@ export function SelectInput({
   options,
   placeholder = 'Chọn...',
   disabled,
+  'aria-label': ariaLabel,
 }: SelectInputProps) {
   return (
     <Select value={value} onValueChange={onChange} disabled={disabled}>
-      <SelectTrigger id={id} className="w-full">
+      <SelectTrigger aria-label={ariaLabel} id={id} className="w-full">
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>

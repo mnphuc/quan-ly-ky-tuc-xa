@@ -3,6 +3,7 @@ import { ALL, useSearchParamFilter } from '@/hooks/useSearchParamFilter'
 import { Plus } from 'lucide-react'
 import { PageHeader } from '@/components/common/PageHeader'
 import { SelectInput } from '@/components/common/SelectInput'
+import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { INVOICE_STATUS_LABELS, PAGE_SIZE } from '@/lib/constants'
 import { formatRoomName, formatStudentName } from '@/lib/format'
@@ -26,10 +27,20 @@ export default function InvoicesPage() {
     Object.keys(INVOICE_STATUS_LABELS),
   )
   const [page, setPage] = useState(0)
+  const [period, setPeriod] = useState('')
+  const [year, month] = period.split('-').map(Number)
   const [formOpen, setFormOpen] = useState(false)
+
+  const clearFilters = () => {
+    setStatusFilter(ALL)
+    setPeriod('')
+    setPage(0)
+  }
 
   const { data, isLoading, isFetching, isError, refetch } = useInvoices({
     status: statusFilter === ALL ? undefined : (statusFilter as InvoiceStatus),
+    year: period ? year : undefined,
+    month: period ? month : undefined,
     page,
     size: PAGE_SIZE,
   })
@@ -50,16 +61,35 @@ export default function InvoicesPage() {
           </Button>
         }
       />
-      <div className="w-full sm:w-56">
-        <SelectInput
-          aria-label="Lọc theo trạng thái hóa đơn"
-          value={statusFilter}
-          onChange={(value) => {
-            setStatusFilter(value)
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="w-full sm:w-56">
+          <SelectInput
+            aria-label="Lọc theo trạng thái hóa đơn"
+            value={statusFilter}
+            onChange={(value) => {
+              setStatusFilter(value)
+              setPage(0)
+            }}
+            options={statusFilterOptions}
+          />
+        </div>
+        <Input
+          className="sm:w-52"
+          aria-label="Kỳ hóa đơn"
+          type="month"
+          min="2000-01"
+          max="2100-12"
+          value={period}
+          onChange={(event) => {
+            setPeriod(event.target.value)
             setPage(0)
           }}
-          options={statusFilterOptions}
         />
+        {(period || statusFilter !== ALL) && (
+          <Button variant="outline" onClick={clearFilters}>
+            Xóa bộ lọc
+          </Button>
+        )}
       </div>
       <InvoiceTable
         data={data}
@@ -67,15 +97,8 @@ export default function InvoicesPage() {
         isFetching={isFetching}
         isError={isError}
         onRetry={() => refetch()}
-        filterLabel={
-          statusFilter !== ALL
-            ? INVOICE_STATUS_LABELS[statusFilter as InvoiceStatus]
-            : undefined
-        }
-        onClearFilter={() => {
-          setStatusFilter(ALL)
-          setPage(0)
-        }}
+        filtered={!!period || statusFilter !== ALL}
+        onClearFilter={clearFilters}
         page={page}
         onPageChange={setPage}
         showStudent

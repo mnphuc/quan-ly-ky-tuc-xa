@@ -22,7 +22,7 @@ interface InvoiceTableProps {
   isFetching?: boolean
   isError?: boolean
   onRetry?: () => void
-  filterLabel?: string
+  filtered?: boolean
   onClearFilter?: () => void
   page: number
   onPageChange: (page: number) => void
@@ -35,7 +35,7 @@ export function InvoiceTable({
   isFetching,
   isError,
   onRetry,
-  filterLabel,
+  filtered,
   onClearFilter,
   page,
   onPageChange,
@@ -121,9 +121,9 @@ export function InvoiceTable({
         isError={isError}
         onRetry={onRetry}
         emptyText={
-          filterLabel ? (
+          filtered ? (
             <EmptyState
-              title={`Không có hóa đơn ở trạng thái “${filterLabel}”`}
+              title="Không có hóa đơn phù hợp với bộ lọc"
               action={
                 onClearFilter && (
                   <Button variant="outline" size="sm" onClick={onClearFilter}>

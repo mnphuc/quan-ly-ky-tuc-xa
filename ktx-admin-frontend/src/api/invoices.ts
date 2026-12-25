@@ -6,7 +6,15 @@ import type {
   PageResponse,
 } from '@/types'
 
+interface InvoiceSummary {
+  outstandingCount: number
+  overdueCount: number
+  outstandingAmount: number
+  paidAmount: number
+}
+
 export const invoicesApi = {
+  summary: () => unwrap<InvoiceSummary>(apiClient.get('/invoices/summary')),
   list: (params?: InvoiceListParams) =>
     unwrap<PageResponse<Invoice>>(apiClient.get('/invoices', { params })),
   get: (id: number) => unwrap<Invoice>(apiClient.get(`/invoices/${id}`)),

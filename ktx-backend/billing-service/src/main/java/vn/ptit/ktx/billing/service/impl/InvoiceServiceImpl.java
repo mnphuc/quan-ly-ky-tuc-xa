@@ -27,6 +27,7 @@ import vn.ptit.ktx.billing.client.dto.StudentInfo;
 import vn.ptit.ktx.billing.config.BillingProperties;
 import vn.ptit.ktx.billing.dto.request.GenerateInvoiceRequest;
 import vn.ptit.ktx.billing.dto.response.InvoiceResponse;
+import vn.ptit.ktx.billing.dto.response.InvoiceSummary;
 import vn.ptit.ktx.billing.entity.Invoice;
 import vn.ptit.ktx.billing.entity.InvoiceStatus;
 import vn.ptit.ktx.billing.entity.RoomUtilityBill;
@@ -163,6 +164,12 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .map(invoice -> invoiceMapper.toResponse(invoice, today));
         enrich(page.getContent());
         return PageResponse.from(page);
+    }
+
+    @Override
+    public InvoiceSummary summary(Long userId, String role) {
+        Long studentId = resolveCallerStudentId(userId, role);
+        return invoiceRepository.summarize(studentId, LocalDate.now(BillingProperties.ZONE_ID));
     }
 
     @Override

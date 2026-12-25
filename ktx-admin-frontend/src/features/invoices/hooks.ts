@@ -47,6 +47,19 @@ export function useRoomReadings(roomId: number | undefined) {
   })
 }
 
+export function useSaveReading(onDone: () => void) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: utilityReadingsApi.save,
+    onSuccess: (_, reading) => {
+      toast.success('Đã lưu chỉ số điện nước')
+      void client.invalidateQueries({ queryKey: ['utility-readings', reading.roomId] })
+      onDone()
+    },
+    onError: (error) => toast.error(getErrorMessage(error)),
+  })
+}
+
 export function useGenerateInvoice(onDone: () => void) {
   const queryClient = useQueryClient()
   return useMutation({

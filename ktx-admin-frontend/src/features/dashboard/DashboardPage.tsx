@@ -29,6 +29,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { formatCurrency } from '@/lib/format'
 import { fetchAllPages } from '@/lib/pagination'
 import { cn } from '@/lib/utils'
+import { useApplications } from '../applications'
 import { useBuildings } from '../buildings/hooks'
 import { useContracts } from '../contracts/hooks'
 import { useRooms } from '../rooms/hooks'
@@ -166,7 +167,7 @@ function TaskList({
           </div>
         ) : pending.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Không có hợp đồng chờ duyệt hay hóa đơn cần thu.
+            Không có đơn nội trú, hợp đồng chờ duyệt hay hóa đơn cần thu.
           </p>
         ) : (
           <ul className="divide-y rounded-lg border">
@@ -216,42 +217,36 @@ function StaffDashboard() {
     queryKey: ['rooms', 'dashboard-all'],
     queryFn: () => fetchAllPages((page, size) => roomsApi.list({ page, size })),
   })
+  const applications = useApplications(0, 'WAITING')
   const invoices = useQuery({
-    queryKey: ['invoices', 'dashboard-all'],
-    queryFn: () =>
-      fetchAllPages((page, size) => invoicesApi.list({ page, size })),
+    queryKey: ['invoices', 'summary'],
+    queryFn: invoicesApi.summary,
   })
 
   const roomList = rooms.data ?? []
-  const invoiceList = invoices.data ?? []
 
   const totalCapacity = roomList.reduce((sum, room) => sum + room.capacity, 0)
   const totalOccupancy = roomList.reduce(
     (sum, room) => sum + room.currentOccupancy,
     0,
   )
-  const unpaidInvoices = invoiceList.filter(
-    (invoice) => invoice.status !== 'PAID',
-  )
-  const unpaidAmount = unpaidInvoices.reduce(
-    (sum, invoice) => sum + invoice.totalAmount,
-    0,
-  )
-  const revenue = invoiceList
-    .filter((invoice) => invoice.status === 'PAID')
-    .reduce((sum, invoice) => sum + invoice.totalAmount, 0)
-
   const pendingCount = pendingContracts.data?.totalElements ?? 0
-  const overdueCount = unpaidInvoices.filter(
-    (invoice) => invoice.status === 'OVERDUE',
-  ).length
-  const unpaidOnlyCount = unpaidInvoices.length - overdueCount
+  const outstandingCount = invoices.data?.outstandingCount ?? 0
+  const overdueCount = invoices.data?.overdueCount ?? 0
+  const unpaidOnlyCount = outstandingCount - overdueCount
 
   return (
     <div className="space-y-4">
       <TaskList
-        queries={[pendingContracts, invoices]}
+        queries={[applications, pendingContracts, invoices]}
         items={[
+          {
+            key: 'applications',
+            count: applications.data?.totalElements ?? 0,
+            label: 'Đơn nội trú chờ duyệt',
+            description: 'Xét đăng ký chỗ ở và chuyển phòng',
+            to: '/applications',
+          },
           {
             key: 'pending-contracts',
             count: pendingCount,
@@ -315,8 +310,8 @@ function StaffDashboard() {
         />
         <StatCard
           title="Hóa đơn chưa thanh toán"
-          value={unpaidInvoices.length}
-          hint={`${formatCurrency(unpaidAmount)} cần thu, gồm cả hóa đơn quá hạn`}
+          value={outstandingCount}
+          hint={`${formatCurrency(invoices.data?.outstandingAmount)} cần thu, gồm cả hóa đơn quá hạn`}
           icon={Receipt}
           queries={[invoices]}
           to="/invoices"
@@ -324,7 +319,7 @@ function StaffDashboard() {
         />
         <StatCard
           title="Doanh thu đã thu"
-          value={formatCurrency(revenue)}
+          value={formatCurrency(invoices.data?.paidAmount)}
           hint="Tổng tất cả hóa đơn đã thanh toán từ trước đến nay"
           icon={Wallet}
           queries={[invoices]}

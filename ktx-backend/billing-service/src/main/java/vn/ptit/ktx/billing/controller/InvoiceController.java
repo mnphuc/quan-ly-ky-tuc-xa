@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import vn.ptit.ktx.billing.dto.request.GenerateInvoiceRequest;
 import vn.ptit.ktx.billing.dto.response.InvoiceResponse;
+import vn.ptit.ktx.billing.dto.response.InvoiceSummary;
 import vn.ptit.ktx.billing.entity.InvoiceStatus;
 import vn.ptit.ktx.billing.repository.RoomUtilityBillRepository;
 import vn.ptit.ktx.billing.service.InvoiceService;
@@ -57,6 +58,13 @@ public class InvoiceController {
         PageRequest pageable = PageRequest.of(
                 Math.max(page, 0), Math.min(Math.max(size, 1), 100), Sort.by("id").descending());
         return ApiResponse.ok(invoiceService.list(userId, role, contractId, studentId, roomId, status, month, year, pageable));
+    }
+
+    @GetMapping("/summary")
+    public ApiResponse<InvoiceSummary> summary(
+            @RequestHeader(SecurityHeaders.USER_ID) Long userId,
+            @RequestHeader(SecurityHeaders.USER_ROLE) String role) {
+        return ApiResponse.ok(invoiceService.summary(userId, role));
     }
 
     @GetMapping("/{id}")

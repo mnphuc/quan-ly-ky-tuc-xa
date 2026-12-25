@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ALL, useSearchParamFilter } from '@/hooks/useSearchParamFilter'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Gauge, Pencil, Plus, Trash2 } from 'lucide-react'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DataTable, type Column } from '@/components/common/DataTable'
 import { EmptyState } from '@/components/common/EmptyState'
@@ -18,6 +18,7 @@ import {
 import { formatCurrency } from '@/lib/format'
 import type { Room, RoomStatus } from '@/types'
 import { useAllBuildings } from '../buildings/hooks'
+import { RoomReadingsDialog } from '../invoices/RoomReadingsDialog'
 import { RoomFormDialog } from './RoomFormDialog'
 import { useDeleteRoom, useRooms } from './hooks'
 
@@ -37,6 +38,7 @@ export default function RoomsPage() {
   )
   const [page, setPage] = useState(0)
   const [formOpen, setFormOpen] = useState(false)
+  const [readingRoom, setReadingRoom] = useState<Room | null>(null)
   const [editing, setEditing] = useState<Room | null>(null)
   const [deleting, setDeleting] = useState<Room | null>(null)
 
@@ -103,6 +105,11 @@ export default function RoomsPage() {
         <RowActions
           label={`phòng ${row.roomNumber}`}
           actions={[
+            {
+              label: 'Chỉ số điện nước',
+              icon: <Gauge />,
+              onSelect: () => setReadingRoom(row),
+            },
             {
               label: 'Chỉnh sửa',
               icon: <Pencil />,
@@ -202,6 +209,9 @@ export default function RoomsPage() {
         totalElements={data?.totalElements}
         onPageChange={setPage}
       />
+      {readingRoom && (
+        <RoomReadingsDialog room={readingRoom} onClose={() => setReadingRoom(null)} />
+      )}
       <RoomFormDialog
         open={formOpen}
         onOpenChange={setFormOpen}

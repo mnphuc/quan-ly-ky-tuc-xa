@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { LoadError } from '@/components/common/LoadError'
 import { CalendarRange, DoorOpen, FileDown, Wallet } from 'lucide-react'
 import { PageHeader } from '@/components/common/PageHeader'
 import { StatusBadge } from '@/components/common/StatusBadge'
@@ -11,16 +13,17 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { MAX_PAGE_SIZE } from '@/lib/constants'
+import { PAGE_SIZE } from '@/lib/constants'
 import { formatCurrency, formatDate } from '@/lib/format'
 import { useMyStudent } from '../students/hooks'
 import { useContracts, useDownloadSignedContract } from './hooks'
 
 export default function MyContractPage() {
+  const [page, setPage] = useState(0)
   const student = useMyStudent()
   const studentId = student.data?.id
   const contractsQuery = useContracts(
-    { studentId, page: 0, size: MAX_PAGE_SIZE },
+    { studentId, page, size: PAGE_SIZE },
     studentId !== undefined,
   )
   const data = contractsQuery.data
@@ -39,6 +42,11 @@ export default function MyContractPage() {
         <StudentProfileNotice error={student.error} />
       ) : isLoading ? (
         <Skeleton className="h-48 w-full" />
+      ) : contractsQuery.isError ? (
+        <LoadError
+          message="Không tải được danh sách hợp đồng."
+          onRetry={() => contractsQuery.refetch()}
+        />
       ) : contracts.length === 0 ? (
         <Card>
           <CardContent className="py-10 text-center text-muted-foreground">
@@ -92,6 +100,27 @@ export default function MyContractPage() {
               </CardContent>
             </Card>
           ))}
+          {data && data.totalPages > 1 && (
+            <div className="flex items-center justify-center gap-3 text-sm lg:col-span-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={contractsQuery.isFetching || data.page === 0}
+                onClick={() => setPage(data.page - 1)}
+              >
+                Trước
+              </Button>
+              Trang {data.page + 1} / {data.totalPages}
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={contractsQuery.isFetching || data.last}
+                onClick={() => setPage(data.page + 1)}
+              >
+                Sau
+              </Button>
+            </div>
+          )}
         </div>
       )}
     </>

@@ -31,7 +31,9 @@ test('Đăng ký, xét duyệt và chuyển phòng cập nhật cả hai phòng'
       asStudent.put(path + '/' + first.id + '/review', { approve: true }),
     ).rejects.toMatchObject({ status: 403 })
     expect((await api.getRoom(room.id)).currentOccupancy).toBe(0)
-    await page.goto('/applications')
+    await page.goto('/')
+    await page.getByRole('link', { name: /Đơn nội trú chờ duyệt/ }).click()
+    await expect(page).toHaveURL(/\/applications$/)
     await page
       .getByRole('row')
       .filter({ hasText: student.student.studentCode })
