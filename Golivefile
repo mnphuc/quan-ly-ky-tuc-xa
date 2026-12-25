@@ -1,5 +1,9 @@
 pipeline {
-  agent { label 'jvm21-maven' }
+  agent { label 'debian12' }
+  environment {
+    JAVA_HOME = "${PWD}/ktx-backend/target/jdk"
+    PATH = "${JAVA_HOME}/bin:${PATH}"
+  }
 
   databases {
     name 'ktx-auth'
@@ -10,10 +14,21 @@ pipeline {
   }
 
   stages {
+    stage('Install Java 21') {
+      steps {
+        sh '''
+          mkdir -p "$JAVA_HOME"
+          curl -fsSL --retry 3 -o jdk.tar.gz https://corretto.aws/downloads/resources/21.0.13.1.2/amazon-corretto-21.0.13.1.2-linux-x64.tar.gz
+          echo '2aaa2a9a43143b20ff0b28c8d0da27407b97dc40b160d9a2f60a26965815e948  jdk.tar.gz' | sha256sum -c -
+          tar -xzf jdk.tar.gz --strip-components=1 -C "$JAVA_HOME"
+          rm jdk.tar.gz
+        '''
+      }
+    }
     stage('Install Bun') {
       steps {
         dir('ktx-backend') {
-          sh 'mvn -B -N com.github.eirslett:frontend-maven-plugin:1.15.4:install-bun -DbunVersion=v1.3.14 -DinstallDirectory=target/frontend'
+          sh 'sh mvnw -B -N com.github.eirslett:frontend-maven-plugin:1.15.4:install-bun -DbunVersion=v1.3.14 -DinstallDirectory=target/frontend'
         }
       }
     }
@@ -37,8 +52,8 @@ pipeline {
     stage('Package backend') {
       steps {
         dir('ktx-backend') {
-          sh 'mvn -B -DskipTests -pl api-gateway,auth-service,student-service,room-service,contract-service,billing-service -am package'
-          sh 'rm -rf target/frontend ../ktx-admin-frontend/node_modules ../ktx-student-frontend/node_modules'
+          sh 'sh mvnw -B -DskipTests -pl api-gateway,auth-service,student-service,room-service,contract-service,billing-service -am package'
+          sh 'rm -rf target/jdk/jmods target/jdk/lib/src.zip target/frontend ../ktx-admin-frontend/node_modules ../ktx-student-frontend/node_modules'
         }
       }
     }
