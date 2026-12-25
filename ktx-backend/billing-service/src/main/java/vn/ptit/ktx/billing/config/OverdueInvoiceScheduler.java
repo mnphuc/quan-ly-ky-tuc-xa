@@ -13,7 +13,7 @@ public class OverdueInvoiceScheduler {
 
     private final InvoiceService invoiceService;
 
-    @Scheduled(cron = "0 0 1 * * *")
+    @Scheduled(cron = "0 0 1 * * *", zone = BillingProperties.TIME_ZONE)
     public void markOverdue() {
         int updated = invoiceService.markOverdueInvoices();
         log.info("Marked {} invoices as overdue", updated);

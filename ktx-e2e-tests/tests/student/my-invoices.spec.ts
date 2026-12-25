@@ -63,7 +63,7 @@ test.describe('Sinh viên - Hóa đơn của tôi', () => {
   test('[TC_SINV_04] Sinh viên không tự thanh toán, chờ cán bộ xác nhận', async ({ page, api, studentAccount }) => {
     const { invoice } = await seedInvoice(api, studentAccount)
     await page.goto('/my-invoices')
-    await expect(page.getByText('Vui lòng thanh toán tại văn phòng KTX')).toBeVisible()
+    await expect(page.getByText(/hóa đơn.*cập nhật sau khi cán bộ/i)).toBeVisible()
     await tableRow(page, invoice.invoiceCode).getByRole('button', { name: 'Thao tác' }).click()
     await expect(rowActionItems(page).filter({ hasText: 'Xem chi tiết' })).toHaveCount(1)
     await expect(rowActionItems(page).filter({ hasText: 'Thanh toán' })).toHaveCount(0)
@@ -98,9 +98,10 @@ test.describe('Sinh viên - Hóa đơn của tôi', () => {
     await expect(tableRow(page, other.invoiceCode)).toHaveCount(0)
   })
 
-  test('[TC_SINV_06] Tài khoản chưa liên kết hồ sơ sinh viên', async ({ page, api, studentAccount }) => {
+  test('[TC_SINV_06] Yêu cầu đăng nhập lại sau khi hồ sơ và tài khoản bị xóa', async ({ page, api, studentAccount }) => {
     await api.delete(`students/${studentAccount.student.id}`)
     await page.goto('/my-invoices')
-    await expect(page.getByText(/Tài khoản của bạn chưa được liên kết với hồ sơ sinh viên/)).toBeVisible()
+    await expect(page).toHaveURL(/\/login(?:\?|$)/)
+    await expect(page.getByRole('button', { name: 'Đăng nhập' })).toBeVisible()
   })
 })

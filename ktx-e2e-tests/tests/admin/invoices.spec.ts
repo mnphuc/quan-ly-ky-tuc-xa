@@ -206,6 +206,34 @@ test.describe('Admin - Quản lý hóa đơn', () => {
     await expect(tableRow(page, paid.invoiceCode)).toHaveCount(0)
   })
 
+  test('Hóa đơn lập sau ngày đến hạn hiện ngay trong nhóm quá hạn', async ({ page, api }) => {
+    const period = new Date(YEAR, MONTH - 3, 1)
+    const { room } = await api.createHousing()
+    const student = await api.createStudent()
+    const contract = await api.createContract({
+      roomId: room.id,
+      studentId: student.id,
+      startDate: isoDate(0, period),
+      endDate: isoDate(90),
+    })
+    await api.approveContract(contract.id)
+    const invoice = await api.generateInvoice(contract, {
+      ...reading(0, 10, 0, 1),
+      month: period.getMonth() + 1,
+      year: period.getFullYear(),
+    })
+    expect(invoice.status).toBe('OVERDUE')
+
+    await page.goto('/')
+    await page.getByRole('link', { name: /Hóa đơn quá hạn/ }).click()
+    await expect(page).toHaveURL(/status=OVERDUE/)
+    await expect(tableRow(page, invoice.invoiceCode)).toContainText('Quá hạn')
+
+    expect((await api.listInvoices({ contractId: contract.id, status: 'UNPAID' })).totalElements).toBe(0)
+    await api.payInvoice(invoice.id)
+    expect((await api.listInvoices({ contractId: contract.id, status: 'OVERDUE' })).totalElements).toBe(0)
+  })
+
   test('[TC_INV_10] Năm ngoài khoảng 2000 - 2100', async ({ page, api }) => {
     const { room, student, contract } = await seedActive(api)
     await openCreate(page)

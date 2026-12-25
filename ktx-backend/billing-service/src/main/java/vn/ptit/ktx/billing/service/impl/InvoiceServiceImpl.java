@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -112,6 +113,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoice.setDueDate(YearMonth.of(request.getYear(), request.getMonth())
                 .atEndOfMonth()
                 .plusDays(properties.getDueDaysAfterMonthEnd()));
+        invoice.setStatus(invoice.statusOn(LocalDate.now(BillingProperties.ZONE_ID)));
         return toEnrichedResponse(invoiceRepository.save(invoice));
     }
 
@@ -129,11 +131,12 @@ public class InvoiceServiceImpl implements InvoiceService {
             Integer month, Integer year, Pageable pageable) {
         Long callerStudentId = resolveCallerStudentId(userId, role);
         Long effectiveStudentId = callerStudentId != null ? callerStudentId : studentId;
+        LocalDate today = LocalDate.now(BillingProperties.ZONE_ID);
         Page<InvoiceResponse> page = invoiceRepository
                 .findAll(
-                        InvoiceSpecifications.filter(contractId, effectiveStudentId, roomId, status, month, year),
+                        InvoiceSpecifications.filter(contractId, effectiveStudentId, roomId, status, month, year, today),
                         pageable)
-                .map(invoiceMapper::toResponse);
+                .map(invoice -> invoiceMapper.toResponse(invoice, today));
         enrich(page.getContent());
         return PageResponse.from(page);
     }
@@ -153,8 +156,9 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Override
     @Transactional
     public int markOverdueInvoices() {
+        ZonedDateTime now = ZonedDateTime.now(BillingProperties.ZONE_ID);
         return invoiceRepository.transitionOverdue(
-                InvoiceStatus.UNPAID, InvoiceStatus.OVERDUE, LocalDate.now(), LocalDateTime.now());
+                InvoiceStatus.UNPAID, InvoiceStatus.OVERDUE, now.toLocalDate(), LocalDateTime.now());
     }
 
     private Long resolveCallerStudentId(Long userId, String role) {
@@ -174,7 +178,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     private InvoiceResponse toEnrichedResponse(Invoice invoice) {
-        InvoiceResponse response = invoiceMapper.toResponse(invoice);
+        InvoiceResponse response = invoiceMapper.toResponse(invoice, LocalDate.now(BillingProperties.ZONE_ID));
         enrich(List.of(response));
         return response;
     }

@@ -1,5 +1,6 @@
 package vn.ptit.ktx.billing.mapper;
 
+import java.time.LocalDate;
 import org.springframework.stereotype.Component;
 import vn.ptit.ktx.billing.dto.response.InvoiceResponse;
 import vn.ptit.ktx.billing.entity.Invoice;
@@ -7,7 +8,7 @@ import vn.ptit.ktx.billing.entity.Invoice;
 @Component
 public class InvoiceMapper {
 
-    public InvoiceResponse toResponse(Invoice invoice) {
+    public InvoiceResponse toResponse(Invoice invoice, LocalDate today) {
         return InvoiceResponse.builder()
                 .id(invoice.getId())
                 .invoiceCode(invoice.getInvoiceCode())
@@ -24,7 +25,7 @@ public class InvoiceMapper {
                 .daysStayed(invoice.getDaysStayed())
                 .periodDays(invoice.getPeriodDays())
                 .totalAmount(invoice.getTotalAmount())
-                .status(invoice.getStatus().name())
+                .status(invoice.statusOn(today).name())
                 .dueDate(invoice.getDueDate())
                 .paidAt(invoice.getPaidAt())
                 .build();
