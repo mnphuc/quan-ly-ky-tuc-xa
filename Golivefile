@@ -1,0 +1,32 @@
+pipeline {
+  agent any
+
+  databases {
+    name 'ktx-auth'
+    name 'ktx-student'
+    name 'ktx-room'
+    name 'ktx-contract'
+    name 'ktx-billing'
+  }
+
+  stages {
+    stage('Package backend') {
+      steps {
+        dir('ktx-backend') {
+          sh 'mvn -B -DskipTests -pl api-gateway,auth-service,student-service,room-service,contract-service,billing-service -am package'
+        }
+      }
+    }
+  }
+
+  run {
+    environment {
+      EUREKA_CLIENT_ENABLED = 'false'
+      INTERNAL_SECRET = "${INTERNAL_SECRET:?Set a shared INTERNAL_SECRET for all backend services}"
+      KTX_SERVICE = "${KTX_SERVICE:?Set KTX_SERVICE to the Maven module name}"
+    }
+    dir('ktx-backend') {
+      sh 'sh golive.sh'
+    }
+  }
+}
