@@ -1,5 +1,5 @@
 pipeline {
-  agent any
+  agent { label 'jvm21-maven' }
 
   databases {
     name 'ktx-auth'
@@ -38,6 +38,7 @@ pipeline {
       steps {
         dir('ktx-backend') {
           sh 'mvn -B -DskipTests -pl api-gateway,auth-service,student-service,room-service,contract-service,billing-service -am package'
+          sh 'rm -rf target/frontend ../ktx-admin-frontend/node_modules ../ktx-student-frontend/node_modules'
         }
       }
     }
