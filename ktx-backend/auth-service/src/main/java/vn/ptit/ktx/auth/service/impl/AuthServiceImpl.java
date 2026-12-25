@@ -74,7 +74,7 @@ public class AuthServiceImpl implements AuthService {
         if (!user.isEnabled()) {
             throw new BusinessException("Account is disabled", HttpStatus.FORBIDDEN);
         }
-        String token = jwtUtil.generateToken(user.getId(), user.getUsername(), user.getRole().name());
+        String token = jwtUtil.generateToken(user.getId(), user.getUsername(), user.getRole().name(), user.getSessionVersion());
         return AuthResponse.builder()
                 .accessToken(token)
                 .tokenType("Bearer")

@@ -1,5 +1,10 @@
 package vn.ptit.ktx.auth.repository;
 
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import vn.ptit.ktx.auth.entity.Role;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -9,6 +14,23 @@ import org.springframework.data.repository.query.Param;
 import vn.ptit.ktx.auth.entity.User;
 
 public interface UserRepository extends JpaRepository<User, Long> {
+
+    boolean existsByIdAndRoleAndEnabledTrueAndSessionVersion(Long id, Role role, long sessionVersion);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select u from User u where u.id in :ids order by u.id")
+    List<User> lockAccounts(@Param("ids") Collection<Long> ids);
+
+    @Query("""
+            select u from User u where (:role is null or u.role = :role)
+            and (:enabled is null or u.enabled = :enabled)
+            and (locate(lower(:keyword), lower(u.username)) > 0
+              or locate(lower(:keyword), lower(u.fullName)) > 0
+              or locate(lower(:keyword), lower(u.email)) > 0)
+            order by u.id desc
+            """)
+    Page<User> search(@Param("keyword") String keyword, @Param("role") Role role,
+            @Param("enabled") Boolean enabled, Pageable pageable);
 
     Optional<User> findByUsername(String username);
 

@@ -4,6 +4,7 @@ import { AppLayout } from '@/components/layout/AppLayout'
 import { PageFallback } from '@/components/common/PageFallback'
 import { ProtectedRoute } from './ProtectedRoute'
 
+const UsersPage = lazy(() => import('@/features/users/UsersPage'))
 const LoginPage = lazy(() => import('@/features/auth/LoginPage'))
 const BuildingsPage = lazy(() => import('@/features/buildings/BuildingsPage'))
 const ContractPrintPage = lazy(
@@ -24,6 +25,9 @@ export function AppRoutes() {
           <Route path="contracts/:id/print" element={<ContractPrintPage />} />
           <Route element={<AppLayout />}>
             <Route index element={<DashboardPage />} />
+            <Route element={<ProtectedRoute adminOnly />}>
+              <Route path="users" element={<UsersPage />} />
+            </Route>
             <Route path="students" element={<StudentsPage />} />
             <Route path="buildings" element={<BuildingsPage />} />
             <Route path="rooms" element={<RoomsPage />} />

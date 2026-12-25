@@ -40,7 +40,7 @@ export function AppSidebar() {
           <SidebarGroupLabel>Menu</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {NAV_ITEMS.map((item) => {
+              {NAV_ITEMS.filter((item) => !item.adminOnly || role === 'ADMIN').map((item) => {
                 const isActive = item.end
                   ? pathname === item.path
                   : pathname.startsWith(item.path)

@@ -5,6 +5,7 @@ import {
   GraduationCap,
   LayoutDashboard,
   Receipt,
+  UsersRound,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -13,6 +14,7 @@ export interface NavItem {
   path: string
   icon: LucideIcon
   end?: boolean
+  adminOnly?: boolean
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -46,6 +48,12 @@ export const NAV_ITEMS: NavItem[] = [
     title: 'Hóa đơn',
     path: '/invoices',
     icon: Receipt,
+  },
+  {
+    title: 'Người dùng',
+    path: '/users',
+    icon: UsersRound,
+    adminOnly: true,
   },
 ]
 

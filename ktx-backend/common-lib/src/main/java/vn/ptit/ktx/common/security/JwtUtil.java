@@ -21,12 +21,13 @@ public class JwtUtil {
         this.expirationMs = expirationMs;
     }
 
-    public String generateToken(Long userId, String username, String role) {
+    public String generateToken(Long userId, String username, String role, long sessionVersion) {
         Date now = new Date();
         return Jwts.builder()
                 .subject(username)
                 .claim(CLAIM_USER_ID, userId)
                 .claim(CLAIM_ROLE, role)
+                .claim("version", sessionVersion)
                 .issuedAt(now)
                 .expiration(new Date(now.getTime() + expirationMs))
                 .signWith(key)
@@ -36,7 +37,9 @@ public class JwtUtil {
     public JwtClaims parse(String token) {
         Claims claims = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
         Number userId = claims.get(CLAIM_USER_ID, Number.class);
-        return new JwtClaims(userId.longValue(), claims.getSubject(), claims.get(CLAIM_ROLE, String.class));
+        Number version = claims.get("version", Number.class);
+        return new JwtClaims(userId.longValue(), claims.getSubject(), claims.get(CLAIM_ROLE, String.class),
+                version == null ? 0 : version.longValue());
     }
 
     public boolean isValid(String token) {

@@ -17,6 +17,7 @@ public class RoleAccessPolicy {
 
     private static final PathPatternParser PARSER = new PathPatternParser();
 
+    private static final PathPattern USERS = PARSER.parse("/api/auth/users/**");
     private static final List<PathPattern> INTERNAL_ONLY = List.of(
             PARSER.parse("/api/rooms/*/occupancy/**"),
             PARSER.parse("/api/auth/internal/**"),
@@ -38,6 +39,9 @@ public class RoleAccessPolicy {
         PathContainer container = PathContainer.parsePath(path);
         if (isSuspicious(path) || INTERNAL_ONLY.stream().anyMatch(pattern -> pattern.matches(container))) {
             return false;
+        }
+        if (USERS.matches(container)) {
+            return ROLE_ADMIN.equals(role);
         }
         if (ROLE_ADMIN.equals(role) || ROLE_MANAGER.equals(role)) {
             return true;

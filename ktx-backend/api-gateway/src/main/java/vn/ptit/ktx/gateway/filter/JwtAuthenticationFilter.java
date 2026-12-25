@@ -2,6 +2,8 @@ package vn.ptit.ktx.gateway.filter;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.time.Duration;
+import org.springframework.web.reactive.function.client.WebClient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
@@ -29,6 +31,7 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
     private static final List<String> PUBLIC_PATHS = List.of("/api/auth/login", "/api/auth/register");
 
     private final JwtUtil jwtUtil;
+    private final WebClient.Builder authClient;
     private final RoleAccessPolicy accessPolicy;
 
     @Value("${internal.secret}")
@@ -68,7 +71,18 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
                     headers.add(SecurityHeaders.INTERNAL_SECRET, internalSecret);
                 })
                 .build();
-        return chain.filter(exchange.mutate().request(authenticated).build());
+        return authClient.build().get()
+                .uri("http://auth-service/api/auth/internal/session/{id}?version={version}&role={role}",
+                        claims.userId(), claims.sessionVersion(), claims.role())
+                .header(SecurityHeaders.INTERNAL_SECRET, internalSecret)
+                .retrieve().bodyToMono(Boolean.class)
+                .timeout(Duration.ofSeconds(4))
+                .defaultIfEmpty(false)
+                .onErrorResume(error -> reject(exchange, HttpStatus.SERVICE_UNAVAILABLE,
+                        "Session validation unavailable").then(Mono.empty()))
+                .flatMap(valid -> valid
+                        ? chain.filter(exchange.mutate().request(authenticated).build())
+                        : unauthorized(exchange, "Session revoked"));
     }
 
     @Override
